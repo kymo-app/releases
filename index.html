@@ -7,250 +7,373 @@
 <meta name="description" content="Tus tareas, lo que te piden y tus objetivos en un solo lugar, con claridad sobre qué hacer hoy y qué importa de verdad. Para ti y para tu equipo. Para Windows y Mac.">
 <meta property="og:title" content="Kymo · Toma el control de tu trabajo">
 <meta property="og:description" content="Tus tareas, lo que te piden y tus objetivos en un solo lugar, con claridad sobre qué hacer hoy y qué importa de verdad.">
-<meta name="theme-color" content="#e7eaee">
+<meta name="theme-color" content="#e7eaee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#06080b" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&display=swap">
 <style>
+  /* Design rules live in CLAUDE.md; read them before changing anything here.
+     Two looks on the same markup: Viñeta (light: paper, ink stroke, flat shadow) and Centro de mando (dark: Noche's
+     light from above, surfaces by height, HUD labels). Components read tokens only; each look is a token set, plus one
+     small dark block at the end for what tokens can't express. Never add a literal color to a component rule. */
   :root {
     color-scheme: light;
-    --paper: #e7eaee; --white: #ffffff; --ink: #0d1014; --ink-2: #353c47; --ink-3: #5a626e;
-    --line: #111418;
-    /* One accent (Kymo's green) in a few strengths; grays for the rest; red only for alerts. */
-    --accent: #10a374; --accent-2: #0b7f5a; --accent-mid: #7fd8b4; --mint: #cdeedd; --gray: #dfe3e8;
-    --sky: var(--gray); --sun: var(--gray); --violet: var(--gray); --blue: var(--accent-2); --rose: #fdecea; --red: #d93a2b;
+    --display: "Archivo", "Arial Narrow", -apple-system, "Segoe UI", sans-serif;
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
-    --sh: var(--line); --on-accent: #ffffff; --art: #f4f6f8; --root-bg: #111418; --root-ink: #ffffff; --nav: rgba(231,234,238,0.92);
-    --shadow: 5px 5px 0 var(--sh);
-    --dots: radial-gradient(rgba(17,20,24,0.1) 1px, transparent 1.4px);
+
+    /* Color, Viñeta: paper 55%, white panels 25%, ink 12%, green 5% (only what you do or what moves), mint 2.5%, red 0.5%. */
+    --paper: #e7eaee; --page-bg: #e7eaee; --panel: #ffffff; --card: #ffffff;
+    --ink: #0d1014; --ink-2: #353c47; --ink-3: #5a626e;
+    --edge: #111418; --edge-strong: #111418; --soft: rgba(17,20,24,.18);
+    --fill: #10a374; --on-fill: #0d1014; --green-text: #0a7352; --mint: #cdeedd; --obj-ink: #0d1014;
+    --red: #d93a2b; --rose: #fdecea; --amber: #8a4a06; --amber-bg: #fcefd6; --warn-dot: #f2b33d; --chip: #eef1f4;
+    --team-bg: #111418; --team-ink: #ffffff; --team-edge: #111418;
+    --logo-from: #34d399; --logo-to: #0b7f5a; --nav-bg: rgba(231,234,238,.92); --device: #111418;
+
+    /* Structure, Viñeta */
+    --stroke: 2.5px; --stroke-in: 2px; --r-panel: 8px; --r-in: 7px; --pill-r: 5px; --gutter: 18px; --rule-style: dashed;
+    --panel-bg: #ffffff;
+    --shadow: 5px 5px 0 #111418; --shadow-sm: 3px 3px 0 #111418; --shadow-sm-hover: 4px 4px 0 #111418; --shadow-xs: 2px 2px 0 #111418;
+    --cta-edge: #111418; --cta-shadow: 5px 5px 0 #111418; --cta-shadow-hover: 7px 7px 0 #111418; --cta-mini: 2px 2px 0 #111418;
+    --lift: translate(-1px, -1px); --btn-hover-edge: #111418;
+    --scene-bg: #e7eaee; --scene-dots: radial-gradient(rgba(17,20,24,.10) 1px, transparent 1.4px); --scene-inset: none;
+    --screen-bg: radial-gradient(rgba(17,20,24,.10) 1px, transparent 1.4px) 0 0 / 7px 7px, #e7eaee;
+    --hl-bg: #cdeedd; --hl-edge: #111418; --hl-shadow: 5px 5px 0 #111418;
+    --hl-red-bg: #fdecea; --hl-red-edge: #111418;
+    --alert-bg: #fdecea; --alert-edge: #111418;
+    --vault-bg: #111418; --vault-ink: #ffffff; --vault-ink-2: #c4c8ce; --vault-edge: #111418;
+    --vault-ico-edge: #34d399; --vault-ico-bg: rgba(52,211,153,.16); --vault-ico-ink: #34d399;
+    --root-bg: #111418; --root-ink: #ffffff; --root-label: #c4c8ce; --root-edge: #111418;
+    --label: 750 12px/1.3 var(--sans); --label-case: none; --label-track: 0; --label-ink: #5a626e;
+    --fname: 750 14px/1.2 var(--sans); --nav-font: 600 14px/1 var(--sans); --nav-track: 0;
+    --summary: 700 14px/1.2 var(--sans); --tier: 750 11px/1 var(--sans); --tier-track: 0; --tabs: 700 10.5px/1 var(--sans);
+    --tier-bg: #ffffff; --tier-pro-bg: #10a374; --tier-pro-ink: #0d1014; --tier-pro-edge: #111418;
+    --cap-bg: #10a374; --cap-ink: #0d1014; --cap-edge: #111418; --cap-r: 4px; --cap-font: 800 12px/1 var(--sans); --cap-case: none; --cap-track: 0;
+    --chip-edge: 1.5px solid #111418; --state-edge: currentColor;
+    --meter-h: 11px; --meter-edge: 2px solid #111418; --meter-track: #ffffff; --meter-soft: #cdeedd; --meter-sep: 2px solid #111418;
+    --glow: none; --glow-red: none; --glow-dot: none;
+    --box-edge: 2px solid #111418; --box-on-edge: #111418; --d-edge: 1.5px solid #111418; --pulse-edge: 2px solid #111418;
+    --pulse-anim: pulse 1.6s infinite; --d-bad-anim: none;
+    --kids-edge: 2.5px dashed #111418;
+    --tail: block; --bubble-r: 16px; --bubble-border: 2.5px solid #111418; --bubble-left: 2.5px solid #111418;
+    --phone-edge: #111418; --phone-shadow: none;
+    --tick-edge: #111418; --tick-bg: #cdeedd; --tick-ink: #111418; --tick-r: 5px;
   }
+
+  /* Centro de mando: Noche, as the app shows it. Same markup, another structure: no ink stroke, no flat shadow. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --paper: #06080b;
+      --page-bg: radial-gradient(1200px 640px at 55% -12%, rgba(52,211,153,.14), transparent 62%) no-repeat, radial-gradient(900px 520px at 0% 0%, rgba(52,211,153,.07), transparent 60%) no-repeat, linear-gradient(180deg, #0d1117, #06080b 760px) no-repeat, #06080b;
+      --panel: #0d1015; --card: #161b23;
+      --ink: #e9edf2; --ink-2: #c4c8ce; --ink-3: #87909d;
+      --edge: rgba(255,255,255,.07); --edge-strong: rgba(255,255,255,.12); --soft: rgba(255,255,255,.08);
+      --fill: #34d399; --on-fill: #06080b; --green-text: #34d399; --mint: rgba(52,211,153,.12); --obj-ink: #6ee7b7;
+      --red: #ff6b5e; --rose: rgba(255,107,94,.1); --amber: #fbbf24; --amber-bg: rgba(251,191,36,.1); --warn-dot: #fbbf24; --chip: rgba(255,255,255,.06);
+      --team-bg: #e9edf2; --team-ink: #06080b; --team-edge: transparent;
+      --logo-from: #6ee7b7; --logo-to: #10a374; --nav-bg: rgba(6,8,11,.6); --device: #000000;
+
+      --stroke: 1px; --stroke-in: 1px; --r-panel: 14px; --r-in: 8px; --pill-r: 99px; --gutter: 10px; --rule-style: solid;
+      --panel-bg: linear-gradient(180deg, #11161d, #0d1015);
+      --shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 28px 50px -30px rgba(0,0,0,.9); --shadow-sm: none; --shadow-sm-hover: none; --shadow-xs: none;
+      --cta-edge: transparent; --cta-shadow: 0 0 0 1px rgba(110,231,183,.5), 0 12px 34px -10px rgba(52,211,153,.75); --cta-shadow-hover: 0 0 0 1px #6ee7b7, 0 14px 42px -8px rgba(52,211,153,.9); --cta-mini: 0 0 14px -2px rgba(52,211,153,.6);
+      --lift: none; --btn-hover-edge: rgba(52,211,153,.6);
+      --scene-bg: #06080b; --scene-dots: none; --scene-inset: inset 0 2px 10px rgba(0,0,0,.5);
+      --screen-bg: radial-gradient(240px 140px at 50% -10%, rgba(52,211,153,.18), transparent 65%), #06080b;
+      --hl-bg: radial-gradient(120% 100% at 0% 0%, rgba(52,211,153,.2), transparent 60%), linear-gradient(180deg, #11161d, #0d1015); --hl-edge: rgba(52,211,153,.3);
+      --hl-shadow: inset 0 1px 0 rgba(110,231,183,.25), 0 30px 60px -30px rgba(52,211,153,.4);
+      --hl-red-bg: radial-gradient(120% 100% at 0% 0%, rgba(255,107,94,.18), transparent 60%), linear-gradient(180deg, #11161d, #0d1015); --hl-red-edge: rgba(255,107,94,.25);
+      --alert-bg: rgba(255,107,94,.1); --alert-edge: rgba(255,107,94,.35);
+      --vault-bg: radial-gradient(90% 80% at 100% 0%, rgba(52,211,153,.16), transparent 60%), linear-gradient(180deg, #11161d, #0d1015); --vault-ink: #e9edf2; --vault-ink-2: #aab2be; --vault-edge: rgba(52,211,153,.3);
+      --vault-ico-edge: rgba(52,211,153,.6); --vault-ico-bg: rgba(52,211,153,.12); --vault-ico-ink: #34d399;
+      --root-bg: linear-gradient(135deg, rgba(52,211,153,.2), rgba(52,211,153,.04)); --root-ink: #e9edf2; --root-label: #6ee7b7; --root-edge: rgba(52,211,153,.35);
+      --label: 600 10px/1.3 var(--mono); --label-case: uppercase; --label-track: .18em; --label-ink: #87909d;
+      --fname: 600 10px/1.3 var(--mono); --nav-font: 600 11px/1 var(--mono); --nav-track: .16em;
+      --summary: 600 10.5px/1.2 var(--mono); --tier: 600 10px/1 var(--mono); --tier-track: .12em; --tabs: 600 8.5px/1 var(--mono);
+      --tier-bg: transparent; --tier-pro-bg: rgba(52,211,153,.12); --tier-pro-ink: #34d399; --tier-pro-edge: rgba(52,211,153,.45);
+      --cap-bg: rgba(52,211,153,.1); --cap-ink: #34d399; --cap-edge: rgba(52,211,153,.45); --cap-r: 99px; --cap-font: 600 10.5px/1 var(--mono); --cap-case: uppercase; --cap-track: .14em;
+      --chip-edge: 1px solid transparent; --state-edge: color-mix(in srgb, currentColor 40%, transparent);
+      --meter-h: 6px; --meter-edge: 0 solid transparent; --meter-track: rgba(255,255,255,.08); --meter-soft: rgba(52,211,153,.32); --meter-sep: 0 solid transparent;
+      --glow: 0 0 10px rgba(52,211,153,.55); --glow-red: 0 0 10px rgba(255,107,94,.6); --glow-dot: 0 0 8px rgba(52,211,153,.75);
+      --box-edge: 1.5px solid #5f6b7c; --box-on-edge: #34d399; --d-edge: 0 solid transparent; --pulse-edge: 0 solid transparent;
+      --pulse-anim: beat 1.4s ease-out infinite; --d-bad-anim: beat 1.4s ease-out infinite;
+      --kids-edge: 1px dashed rgba(52,211,153,.45);
+      --tail: none; --bubble-r: 4px 10px 10px 4px; --bubble-border: 1px solid rgba(255,255,255,.07); --bubble-left: 3px solid #38bdf8;
+      --phone-edge: rgba(255,255,255,.14); --phone-shadow: 0 30px 60px -30px rgba(52,211,153,.35);
+      --tick-edge: rgba(52,211,153,.6); --tick-bg: rgba(52,211,153,.12); --tick-ink: #34d399; --tick-r: 99px;
+    }
+  }
+
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--paper); background-image: radial-gradient(rgba(17,20,24,0.07) 1px, transparent 1.4px); background-size: 7px 7px; color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body { margin: 0; background: var(--page-bg); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
+  h1, h2, h3, h4 { font-family: var(--display); font-stretch: 80%; letter-spacing: -0.015em; text-wrap: balance; margin: 0; }
+  p { margin: 0; }
   .wrap { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
   @media (min-width: 720px) { .wrap { padding: 0 32px; } }
+  [hidden] { display: none !important; }
 
-  /* Comic language, kept sober: ink outlines, flat offset shadows, halftone, caption boxes, speech bubbles. */
-  .panel { background: var(--white); border: 2.5px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); position: relative; min-width: 0; }
-  .halftone { background-image: var(--dots); background-size: 7px 7px; }
-  .caption { display: inline-block; font: 700 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; background: var(--accent); color: var(--on-accent); border: 2px solid var(--line); padding: 7px 10px 6px; border-radius: 4px; }
-  .caption.light { background: var(--white); color: var(--ink); }
-  .bubble { position: relative; background: var(--white); border: 2.5px solid var(--line); border-radius: 18px; padding: 12px 14px; font-size: 14px; }
-  .bubble::after { content: ""; position: absolute; left: 26px; bottom: -14px; width: 18px; height: 14px; background: var(--white); border-right: 2.5px solid var(--line); border-bottom: 2.5px solid var(--line); transform: skewX(-35deg); border-bottom-right-radius: 4px; }
-  .mark-hl { background: linear-gradient(transparent 58%, var(--mint) 58%); padding: 0 2px; }
+  /* First-level panel: the only thing with the look's full edge and shadow (besides the download buttons). */
+  .panel { background: var(--panel-bg); border: var(--stroke) solid var(--edge); border-radius: var(--r-panel); box-shadow: var(--shadow); position: relative; min-width: 0; padding: 18px; }
+  .scene { background-color: var(--scene-bg); background-image: var(--scene-dots); background-size: 7px 7px; border: var(--stroke-in) solid var(--edge); border-radius: calc(var(--r-panel) - 2px); box-shadow: var(--scene-inset); padding: 12px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .k { font: var(--label); text-transform: var(--label-case); letter-spacing: var(--label-track); color: var(--label-ink); }
 
-  nav { position: sticky; top: 0; z-index: 10; background: var(--nav); backdrop-filter: blur(10px); border-bottom: 2.5px solid var(--line); }
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; font: 700 14px/1.2 var(--sans); color: var(--ink); text-decoration: none; background: var(--card); border: var(--stroke) solid var(--edge-strong); border-radius: 10px; padding: 8px 14px; box-shadow: var(--shadow-sm); white-space: nowrap; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
+  .btn:hover { transform: var(--lift); box-shadow: var(--shadow-sm-hover); border-color: var(--btn-hover-edge); }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn.primary { background: var(--fill); color: var(--on-fill); border-color: var(--cta-edge); font-size: 16px; padding: 14px 18px; box-shadow: var(--cta-shadow); }
+  .btn.primary:hover { box-shadow: var(--cta-shadow-hover); border-color: var(--cta-edge); }
+  .btn.mini { font-size: 12.5px; padding: 5px 10px; box-shadow: var(--shadow-xs); }
+  .btn.mini.primary { box-shadow: var(--cta-mini); }
+  .btn.off { opacity: .55; pointer-events: none; }
+
+  /* Nav: four links, the download always at hand */
+  nav { position: sticky; top: 0; z-index: 10; background: var(--nav-bg); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: var(--stroke) solid var(--edge); }
   nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; gap: 12px; }
   .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: -0.04em; font-size: 24px; line-height: 1; text-decoration: none; }
-  .brand b { color: var(--accent-2); }
-  .nav-links { display: none; gap: 22px; font-size: 14px; font-weight: 550; }
+  .brand b { color: var(--green-text); }
+  .nav-links { display: none; align-items: center; gap: 24px; font: var(--nav-font); text-transform: var(--label-case); letter-spacing: var(--nav-track); }
   .nav-links a { text-decoration: none; color: var(--ink-2); }
   .nav-links a:hover { color: var(--ink); }
-  @media (min-width: 900px) { .nav-links { display: flex; } }
-  .btn { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; text-decoration: none; border: 2.5px solid var(--line); border-radius: 10px; background: var(--white); padding: 8px 14px; font-size: 14px; box-shadow: 3px 3px 0 var(--sh); transition: transform .12s ease, box-shadow .12s ease; }
-  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--sh); }
-  .btn.primary { background: var(--accent); color: var(--on-accent); font-size: 16.5px; padding: 14px 22px; box-shadow: var(--shadow); }
-  .btn.primary:hover { box-shadow: 7px 7px 0 var(--sh); }
-  .btn.off { opacity: .55; pointer-events: none; }
-  .btn svg { width: 18px; height: 18px; }
-  /* Windows and Mac, side by side and equal: whoever visits sees theirs first. */
-  .dl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 540px; }
-  .dl-pair .btn.primary { justify-content: center; padding: 14px 16px; white-space: nowrap; }
-  [data-pair="final"] { margin: 0 auto; width: 100%; }
-  @media (max-width: 560px) { .dl-pair { grid-template-columns: 1fr; } }
-  .btn.mini { padding: 5px 10px; font-size: 12.5px; box-shadow: 2px 2px 0 var(--sh); }
+  @media (min-width: 860px) { .nav-links { display: flex; } }
 
-  .hero { padding: 56px 0 40px; }
-  @media (min-width: 960px) { .hero { padding: 80px 0 56px; } }
-  .hero-grid { display: grid; gap: 44px; align-items: center; }
+  /* Sections */
+  .sec { padding-top: 96px; }
+  .head { display: grid; gap: 12px; max-width: 700px; margin-bottom: 34px; }
+  .head h2, .vault h2 { font-size: clamp(32px, 4.6vw, 48px); line-height: 1.02; font-weight: 800; }
+  .head p { color: var(--ink-2); font-size: 17px; }
+
+  /* Hero: the copy on the page itself, three product panels beside it */
+  .hero { padding: 44px 0 0; }
+  .hero-grid { display: grid; gap: var(--gutter); grid-template-columns: 1fr 1fr; }
   .hero-grid > * { min-width: 0; }
-  @media (min-width: 980px) { .hero-grid { grid-template-columns: 1fr 1fr; } }
-  h1 { font-size: clamp(42px, 7vw, 72px); line-height: 0.98; letter-spacing: -0.04em; margin: 18px 0 22px; font-weight: 800; }
-  .lead { font-size: clamp(17px, 2vw, 19.5px); color: var(--ink-2); max-width: 540px; margin: 0 0 30px; }
-  .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-  .meta { color: var(--ink-3); font-size: 13.5px; }
-  .others { margin-top: 18px; font-size: 13.5px; color: var(--ink-3); }
-  .others a { color: var(--ink-2); font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-  .proof { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
-  .proof span { font: 600 12px var(--mono); border: 2px solid var(--line); border-radius: 99px; padding: 5px 10px; background: var(--white); }
+  .hero-copy, .hero .hoy { grid-column: 1 / -1; }
+  .hero-copy { display: grid; gap: 22px; padding-bottom: 14px; }
+  h1 { font-size: clamp(46px, 7.6vw, 84px); line-height: .94; font-weight: 850; }
+  .lead { font-size: clamp(17px, 2vw, 19px); color: var(--ink-2); max-width: 46ch; }
+  .dl-pair { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 540px; }
+  .dl-pair .btn.primary { white-space: nowrap; }
+  [data-pair="final"] { width: 100%; }
+  @media (min-width: 560px) { .dl-pair { grid-template-columns: 1fr 1fr; } }
+  .others { margin-top: 16px; font-size: 13.5px; color: var(--ink-3); }
+  .others a { color: var(--green-text); font-weight: 650; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .hero .obj { background: var(--hl-bg); border-color: var(--hl-edge); }
+  .hero .al { background: var(--hl-red-bg); border-color: var(--hl-red-edge); }
+  .hero .al .kpi { color: var(--red); }
+  .kpi { font-family: var(--display); font-stretch: 80%; font-weight: 850; font-size: 36px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  .kpi small { font: 600 12.5px var(--sans); color: var(--ink-3); letter-spacing: 0; margin-left: 4px; }
+  @media (min-width: 980px) {
+    .hero { padding-top: 72px; }
+    .hero-grid { grid-template-columns: repeat(12, 1fr); }
+    .hero-copy { grid-column: 1 / 7; grid-row: 1 / 3; align-self: center; padding: 0 16px 0 0; }
+    .hero .hoy { grid-column: 7 / 13; grid-row: 1; }
+    .hero .obj { grid-column: 7 / 10; grid-row: 2; }
+    .hero .al { grid-column: 10 / 13; grid-row: 2; }
+  }
 
-  .hero-comic { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
-  .hero-comic > * { min-width: 0; }
-  .hero-comic .panel { padding: 14px; }
-  .hero-comic .big { grid-column: 1 / -1; }
-  .ph { font: 700 10.5px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
-  .row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 8px; margin-bottom: 7px; font-size: 13.5px; background: var(--white); min-width: 0; }
+  /* Scene pieces: an edge, never a shadow */
+  .row { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border: var(--stroke-in) solid var(--edge); border-radius: var(--r-in); background: var(--card); font-size: 13.5px; min-width: 0; }
   .row .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .box { width: 15px; height: 15px; border: 2px solid var(--line); border-radius: 4px; flex: none; }
-  .box.on { background: var(--accent); }
-  .chip { font: 700 10.5px/1 var(--mono); padding: 5px 7px; border-radius: 5px; border: 1.5px solid var(--line); white-space: nowrap; }
-  .c-obj { background: var(--mint); } .c-req { background: var(--sky); } .c-due { background: var(--sun); } .c-alta { background: var(--rose); } .c-v { background: var(--violet); }
-  .meter { height: 12px; border: 2px solid var(--line); border-radius: 99px; overflow: hidden; display: flex; background: var(--white); }
-  .meter i { display: block; height: 100%; border-right: 2px solid var(--line); }
-  .meter i:last-child { border-right: 0; }
-  .kpi { font: 800 30px/1 var(--sans); letter-spacing: -0.03em; }
-  .kpi small { font: 600 12px var(--sans); color: var(--ink-3); letter-spacing: 0; margin-left: 4px; }
-  .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; font: 700 11px var(--mono); text-align: center; }
-  .days .col { height: 52px; border: 2px solid var(--line); border-radius: 6px; margin-top: 5px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: var(--white); }
-  .days .col i { display: block; background: var(--accent); border-top: 2px solid var(--line); }
-
-  .strip-sec { padding: 40px 0 72px; }
-  .strip { display: grid; gap: 22px; }
-  .strip > * { min-width: 0; }
-  @media (min-width: 760px) { .strip { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1080px) { .strip { grid-template-columns: repeat(4, 1fr); } }
-  .frame { padding: 22px 16px 18px; display: flex; flex-direction: column; gap: 14px; }
-  .frame .n { position: absolute; top: -14px; left: 14px; }
-  .frame h3 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
-  .frame p { margin: 0; font-size: 14px; color: var(--ink-2); }
-  .frame .art { min-height: 128px; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 12px; border: 2px solid var(--line); border-radius: 6px; background-color: var(--art); }
-
-  .feat { padding: 64px 0; border-top: 2.5px solid var(--line); }
-  .feat-grid { display: grid; gap: 40px; align-items: center; }
-  .feat-grid > * { min-width: 0; }
-  @media (min-width: 980px) { .feat-grid { grid-template-columns: 1fr 1.05fr; gap: 64px; } .feat.flip .feat-copy { order: 2; } }
-  h2 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.04; letter-spacing: -0.035em; margin: 16px 0 14px; font-weight: 800; }
-  .feat-copy > p { color: var(--ink-2); font-size: 17px; margin: 0 0 22px; }
-  .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .ticks li { position: relative; padding-left: 34px; font-size: 15.5px; color: var(--ink-2); }
-  .ticks li b { color: var(--ink); }
-  .ticks li::before { content: ""; position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 5px; background: var(--mint); }
-  .ticks li::after { content: ""; position: absolute; left: 6px; top: 7px; width: 9px; height: 5px; border-left: 2.5px solid var(--line); border-bottom: 2.5px solid var(--line); transform: rotate(-45deg); }
-  .scene { padding: 18px; }
-  .scene .bubble { margin-bottom: 22px; }
-  .arrow { text-align: center; font: 800 20px var(--mono); margin: 2px 0 8px; }
-  .tree { display: grid; gap: 10px; }
-  .node { border: 2px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--white); min-width: 0; }
-  .node.root { background: var(--root-bg); color: var(--root-ink); }
-  .node .lbl { font: 700 10px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; opacity: .7; margin-bottom: 6px; }
-  .node .ttl { font-weight: 700; font-size: 14.5px; }
-  .node .pr { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 600 12px var(--mono); }
-  .node .pr .meter { flex: 1; height: 10px; }
-  .children { display: grid; gap: 10px; padding-left: 16px; border-left: 2.5px dashed var(--line); margin-left: 10px; }
-  .person { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 10px; border: 2px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: var(--white); }
-  .avatar { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font: 800 12px var(--sans); }
-  .person .name { font-weight: 700; font-size: 14px; }
-  .person .meter { height: 9px; margin-top: 5px; }
-  .alert-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2.5px solid var(--line); border-radius: 8px; background: var(--rose); }
-  .alert-head .t { flex: 1; min-width: 0; font-weight: 700; font-size: 14px; }
-  .pulse { width: 12px; height: 12px; border-radius: 50%; background: var(--red); border: 2px solid var(--line); flex: none; animation: pulse 1.6s infinite; }
+  .box { width: 15px; height: 15px; border: var(--box-edge); border-radius: 4px; flex: none; }
+  .box.on { background: var(--fill); border-color: var(--box-on-edge); box-shadow: var(--glow-dot); }
+  .ch { font: 700 11px/1 var(--sans); padding: 4px 7px; border-radius: var(--pill-r); border: var(--chip-edge); background: var(--chip); color: var(--ink); white-space: nowrap; }
+  .ch.due { background: var(--amber-bg); color: var(--amber); border-color: var(--state-edge); }
+  .ch.hot { background: var(--rose); color: var(--red); border-color: var(--state-edge); }
+  .ch.obj { background: var(--mint); color: var(--obj-ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .meter { height: var(--meter-h); border: var(--meter-edge); border-radius: 99px; overflow: hidden; display: flex; background: var(--meter-track); }
+  .meter i { display: block; height: 100%; background: var(--fill); box-shadow: var(--glow); }
+  .meter i.soft { background: var(--meter-soft); border-left: var(--meter-sep); box-shadow: none; }
+  .meter i.over { background: var(--red); box-shadow: var(--glow-red); }
+  .node { border: var(--stroke-in) solid var(--edge); border-radius: var(--r-in); padding: 9px 11px; background: var(--card); min-width: 0; font-size: 13.5px; }
+  .node .ttl { font-weight: 700; font-size: 14px; }
+  .node p { margin-top: 3px; font-size: 13px; color: var(--ink-2); }
+  .node.root { background: var(--root-bg); color: var(--root-ink); border-color: var(--root-edge); }
+  .node.root .k { color: var(--root-label); }
+  .node.hl { background: var(--mint); }
+  .pr { display: flex; align-items: center; gap: 8px; margin-top: 7px; font: 700 12px var(--sans); font-variant-numeric: tabular-nums; }
+  .pr .meter { flex: 1; height: min(var(--meter-h), 9px); }
+  .kids { display: grid; gap: 8px; padding-left: 14px; margin-left: 9px; border-left: var(--kids-edge); }
+  .bubble { position: relative; background: var(--card); border: var(--bubble-border); border-left: var(--bubble-left); border-radius: var(--bubble-r); padding: 10px 13px; font-size: 13.5px; margin-bottom: 12px; }
+  .bubble::after { content: ""; display: var(--tail); position: absolute; left: 24px; bottom: -14px; width: 17px; height: 14px; background: var(--card); border-right: var(--bubble-border); border-bottom: var(--bubble-border); transform: skewX(-35deg); border-bottom-right-radius: 4px; }
+  .pulse { width: 11px; height: 11px; border-radius: 50%; background: var(--red); border: var(--pulse-edge); flex: none; animation: var(--pulse-anim); }
   @keyframes pulse { 50% { opacity: .35; } }
-  .analysis { margin-top: 12px; display: grid; gap: 8px; }
-  .analysis .node p { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-2); }
-  .src, .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  @keyframes beat { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,107,94,.65); } 50% { box-shadow: 0 0 0 5px transparent; } }
+  .alert-head { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: var(--stroke) solid var(--alert-edge); border-radius: var(--r-in); background: var(--alert-bg); }
+  .alert-head .t { flex: 1; min-width: 0; font-weight: 700; font-size: 14px; }
+  .d { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: var(--d-edge); margin-right: 5px; vertical-align: middle; flex: none; }
+  .d-ok { background: var(--fill); box-shadow: var(--glow-dot); } .d-warn { background: var(--warn-dot); } .d-bad { background: var(--red); animation: var(--d-bad-anim); } .d-off { background: var(--chip); }
+  .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; font: 700 11px var(--sans); text-align: center; color: var(--ink-3); }
+  .days .col { height: 48px; border: var(--stroke-in) solid var(--edge); border-radius: 6px; margin-top: 5px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: var(--card); }
+  .days .col i { display: block; background: var(--fill); border-top: var(--meter-sep); box-shadow: var(--glow); }
+  .days .col i.soft { background: var(--meter-soft); }
+  .person { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  .av { width: 32px; height: 32px; border-radius: 50%; border: var(--stroke-in) solid var(--edge-strong); display: grid; place-items: center; font: 800 11.5px var(--sans); background: var(--chip); }
+  .person .name { font-weight: 700; font-size: 13.5px; }
+  .person .meter { height: min(var(--meter-h), 8px); margin-top: 4px; }
+  .roles4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .roles4 .node { padding: 6px 8px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .roles4 .node .k { display: block; margin-bottom: 3px; }
+  .pl { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 12.5px; padding: 3px 0; }
+  .pl .v { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
+  .pl .v b { color: var(--ink); }
+  .part { margin-top: 8px; padding-top: 8px; border-top: var(--stroke-in) var(--rule-style) var(--soft); }
+  .part .pn { font-weight: 700; font-size: 13px; }
+  .part .pn span { font: 600 11.5px var(--mono); color: var(--ink-3); margin-left: 6px; }
+  .phone { width: 100%; max-width: 250px; margin: 2px auto 0; padding: 10px; border-radius: 32px; background: var(--device); border: var(--stroke) solid var(--phone-edge); box-shadow: var(--phone-shadow); }
+  .phone .screen { border-radius: 23px; padding: 16px 10px 10px; background: var(--screen-bg); display: grid; gap: 8px; }
+  .phone .node { padding: 8px 9px; }
+  .phone .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; text-align: center; font: var(--tabs); text-transform: var(--label-case); letter-spacing: var(--tier-track); color: var(--ink-3); padding-top: 8px; border-top: var(--stroke-in) solid var(--edge-strong); }
+  .phone .tabs b { color: var(--ink); }
 
-  .more { padding: 72px 0; border-top: 2.5px solid var(--line); }
-  .section-head { max-width: 680px; margin-bottom: 36px; }
-  .section-head p { color: var(--ink-2); margin: 0; font-size: 17px; }
-  .cards { display: grid; gap: 18px; }
-  .cards > * { min-width: 0; }
-  @media (min-width: 700px) { .cards { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1020px) { .cards { grid-template-columns: repeat(3, 1fr); } }
-  .card { padding: 20px; }
-  .ico { width: 40px; height: 40px; border: 2px solid var(--line); border-radius: 9px; display: grid; place-items: center; margin-bottom: 14px; flex: none; }
+  /* Caption box: only where it informs (the step number, the plan) */
+  .cap { display: inline-block; font: var(--cap-font); text-transform: var(--cap-case); letter-spacing: var(--cap-track); background: var(--cap-bg); color: var(--cap-ink); border: var(--stroke-in) solid var(--cap-edge); border-radius: var(--cap-r); padding: 6px 9px 5px; }
+
+  /* Cómo funciona: a real sequence, so it's numbered. In the dark look it becomes a flow line (see the end). */
+  .strip { position: relative; display: grid; gap: 26px var(--gutter); grid-template-columns: 1fr; }
+  .strip > .panel { display: grid; gap: 12px; align-content: start; padding-top: 24px; }
+  .strip .cap { position: absolute; top: -13px; left: 14px; }
+  .strip h3 { font-size: 19px; font-weight: 800; }
+  .strip p { font-size: 14px; color: var(--ink-2); }
+  .strip .scene { min-height: 120px; align-content: center; }
+  .flow { display: none; }
+  @media (min-width: 640px) { .strip { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) { .strip { grid-template-columns: repeat(4, 1fr); } }
+
+  /* Funciones: one comic page, panels sized by weight. A new feature is a new tile here, never a new section. */
+  .bento { display: grid; gap: var(--gutter); grid-template-columns: 1fr; }
+  .tile { display: grid; gap: 14px; align-content: start; }
+  .fhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+  .fname { font: var(--fname); text-transform: var(--label-case); letter-spacing: var(--label-track); color: var(--green-text); }
+  .tiers { display: flex; gap: 5px; }
+  .tier { font: var(--tier); text-transform: var(--label-case); letter-spacing: var(--tier-track); padding: 5px 8px; border-radius: var(--pill-r); border: var(--stroke-in) solid var(--edge-strong); background: var(--tier-bg); color: var(--ink); white-space: nowrap; }
+  .tier.pro { background: var(--tier-pro-bg); color: var(--tier-pro-ink); border-color: var(--tier-pro-edge); }
+  .tier.team { background: var(--team-bg); color: var(--team-ink); border-color: var(--team-edge); }
+  .tile h3 { font-size: 23px; line-height: 1.08; font-weight: 800; }
+  .tile.big h3 { font-size: clamp(25px, 2.6vw, 32px); }
+  .tile .say { font-size: 15px; color: var(--ink-2); }
+  .tile .copy { display: grid; gap: 12px; align-content: start; min-width: 0; }
+  .t-plan .split { display: grid; gap: 16px; }
+  .cel-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; font-weight: 650; color: var(--ink-2); }
+  .note { font-size: 13px; color: var(--ink-3); }
+  details { border-top: var(--stroke-in) var(--rule-style) var(--soft); padding-top: 10px; }
+  summary { cursor: pointer; font: var(--summary); text-transform: var(--label-case); letter-spacing: var(--tier-track); color: var(--ink); list-style: none; display: inline-flex; align-items: center; gap: 8px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+"; display: grid; place-items: center; width: 19px; height: 19px; border: var(--stroke-in) solid var(--edge-strong); border-radius: var(--pill-r); font: 800 13px/1 var(--sans); color: var(--ink); }
+  details[open] summary::before { content: "–"; }
+  details .more-p { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+  .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  details .ticks { margin-top: 12px; }
+  .ticks li { position: relative; padding-left: 30px; font-size: 14.5px; color: var(--ink-2); }
+  .ticks li b { color: var(--ink); }
+  .ticks li::before { content: ""; position: absolute; left: 0; top: 2px; width: 19px; height: 19px; border: var(--stroke-in) solid var(--tick-edge); border-radius: var(--tick-r); background: var(--tick-bg); }
+  .ticks li::after { content: ""; position: absolute; left: 6px; top: 7px; width: 8px; height: 4px; border-left: 2.5px solid var(--tick-ink); border-bottom: 2.5px solid var(--tick-ink); transform: rotate(-45deg); }
+  .plan-note { margin-top: 14px; padding-top: 12px; border-top: var(--stroke-in) var(--rule-style) var(--soft); display: grid; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
+  .plan-note > div { display: flex; gap: 10px; align-items: baseline; }
+  .plan-note .tier { flex: none; min-width: 52px; text-align: center; }
+  @media (min-width: 760px) {
+    .bento { grid-template-columns: 1fr 1fr; }
+    .t-plan { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1040px) {
+    .bento { grid-template-columns: repeat(6, 1fr); }
+    .t-plan { grid-column: span 4; grid-row: span 2; }
+    .t-cel { grid-column: span 2; grid-row: span 2; }
+    .t-obj, .t-al { grid-column: span 3; }
+    .t-seg, .t-sis, .t-prod { grid-column: span 2; }
+    /* Planear spans two rows beside Celular: its scene fills the height instead of leaving the panel empty. */
+    .t-plan { grid-template-rows: auto 1fr; }
+    .t-plan .split { grid-template-columns: 1fr 1.05fr; align-items: stretch; }
+  }
+
+  /* Y además: second level, so an edge and no shadow */
+  .extras { display: grid; gap: var(--gutter); grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .extras { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) { .extras { grid-template-columns: repeat(3, 1fr); } }
+  .extra { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding: 18px; background: var(--panel-bg); border: var(--stroke-in) solid var(--edge); border-radius: var(--r-panel); }
+  .ico { width: 40px; height: 40px; border: var(--stroke-in) solid var(--edge-strong); border-radius: 9px; display: grid; place-items: center; background: var(--chip); }
   .ico svg { width: 20px; height: 20px; }
-  .card h3 { margin: 0 0 6px; font-size: 16.5px; letter-spacing: -0.01em; }
-  .card p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
-  .roles { display: grid; gap: 22px; }
-  .roles > * { min-width: 0; }
-  @media (min-width: 860px) { .roles { grid-template-columns: 1fr 1fr; } }
-  .role { padding: 26px; }
-  .role h3 { font-size: 22px; margin: 14px 0 16px; letter-spacing: -0.02em; }
-  .privacy { display: grid; gap: 24px; padding: 30px; }
-  .privacy > * { min-width: 0; }
-  @media (min-width: 900px) { .privacy { grid-template-columns: 1fr 1.2fr; padding: 40px; align-items: center; } }
-  .points { display: grid; gap: 14px; }
-  .point { display: flex; gap: 14px; }
-  .point .ico { width: 38px; height: 38px; margin: 0; background: var(--mint); }
-  .point h4 { margin: 2px 0 3px; font-size: 15.5px; }
-  .point p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
-  .tools { display: flex; flex-wrap: wrap; gap: 10px; }
-  .tools span { font-size: 14px; font-weight: 600; padding: 8px 13px; border: 2px solid var(--line); border-radius: 8px; background: var(--white); box-shadow: 2px 2px 0 var(--sh); }
-  .steps { display: grid; gap: 26px; counter-reset: s; }
-  .steps > * { min-width: 0; }
-  @media (min-width: 860px) { .steps { grid-template-columns: repeat(3, 1fr); } }
-  .step { padding: 24px 22px 22px; }
-  .step::before { counter-increment: s; content: counter(s); position: absolute; top: -17px; left: 18px; width: 32px; height: 32px; border: 2.5px solid var(--line); border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 800 14px var(--sans); }
-  .step h3 { font-size: 17px; margin: 6px 0 8px; }
-  .step p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
-  .final { padding: 80px 0; border-top: 2.5px solid var(--line); }
-  .final .panel { padding: 44px 24px; text-align: center; background-color: var(--mint); }
-  .final h2 { margin: 14px auto 12px; max-width: 760px; }
-  .final p { color: var(--ink-2); margin: 0 auto 28px; max-width: 540px; font-size: 17px; }
-  .final .cta-row { justify-content: center; }
-  footer { border-top: 2.5px solid var(--line); padding: 26px 0 40px; color: var(--ink-3); font-size: 13.5px; }
+  .extra h3 { font-size: 18px; font-weight: 800; line-height: 1.15; margin-bottom: 5px; }
+  .extra p { font-size: 14.5px; color: var(--ink-2); }
+
+  /* Planes: who it's for, side by side */
+  .plans { display: grid; gap: 30px var(--gutter); grid-template-columns: 1fr; align-items: stretch; }
+  @media (min-width: 1000px) { .plans { grid-template-columns: repeat(3, 1fr); } }
+  .plan { padding: 28px 22px 22px; display: flex; flex-direction: column; gap: 16px; }
+  .plan .cap { position: absolute; top: -13px; left: 18px; }
+  .plan .cap.free { background: var(--card); color: var(--ink); border-color: var(--edge-strong); }
+  .plan .cap.team { background: var(--team-bg); color: var(--team-ink); border-color: var(--team-edge); }
+  .plan.pro { background: var(--hl-bg); border-color: var(--hl-edge); box-shadow: var(--hl-shadow); }
+  .plan .who { font: var(--fname); text-transform: var(--label-case); letter-spacing: var(--label-track); color: var(--green-text); }
+  .plan h3 { font-size: 25px; line-height: 1.1; font-weight: 800; }
+  .plan .line { color: var(--ink-2); font-size: 15px; }
+  .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; padding: 12px 0; border-block: var(--stroke-in) var(--rule-style) var(--soft); }
+  .price b { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .price span { font-size: 13.5px; color: var(--ink-3); }
+  .price .ch { align-self: center; margin-left: auto; }
+  .plan .adds { font: var(--label); text-transform: var(--label-case); letter-spacing: var(--label-track); color: var(--ink-3); }
+  .plan .foot { margin-top: auto; padding-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .plan .foot .meta { color: var(--ink-3); font-size: 13.5px; }
+  .plans-later { margin-top: 28px; color: var(--ink-3); font-size: 14.5px; max-width: 760px; }
+
+  /* Seguridad and integraciones, side by side */
+  .duo { display: grid; gap: var(--gutter); grid-template-columns: 1fr; }
+  @media (min-width: 1000px) { .duo { grid-template-columns: 7fr 5fr; } }
+  .vault { background: var(--vault-bg); color: var(--vault-ink); border-color: var(--vault-edge); padding: 28px; display: grid; gap: 22px; align-content: start; }
+  .vault h2 { color: var(--vault-ink); font-size: clamp(30px, 3.6vw, 40px); }
+  .vault > p { color: var(--vault-ink-2); font-size: 16px; }
+  .pts { display: grid; gap: 18px; grid-template-columns: 1fr; }
+  @media (min-width: 560px) { .pts { grid-template-columns: 1fr 1fr; } }
+  .pt { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; }
+  .pt .ico { width: 36px; height: 36px; border-color: var(--vault-ico-edge); background: var(--vault-ico-bg); color: var(--vault-ico-ink); border-radius: var(--tick-r); }
+  .pt .ico svg { width: 18px; height: 18px; }
+  .pt h4 { font-size: 16px; font-weight: 800; color: var(--vault-ink); margin: 1px 0 3px; }
+  .pt p { font-size: 14px; color: var(--vault-ink-2); }
+  .integ { display: grid; gap: 14px; align-content: start; padding: 24px; }
+  .integ h3 { font-size: 26px; line-height: 1.08; font-weight: 800; }
+  .integ p { font-size: 15px; color: var(--ink-2); }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tools span { font-size: 13px; font-weight: 650; padding: 5px 10px; border: var(--stroke-in) solid var(--edge-strong); border-radius: var(--pill-r); background: var(--card); }
+  .via { display: grid; gap: 8px; padding-top: 12px; border-top: var(--stroke-in) var(--rule-style) var(--soft); }
+
+  /* Final: download, and the three real steps */
+  .final { padding-bottom: 96px; }
+  .final .panel { background: var(--hl-bg); border-color: var(--hl-edge); box-shadow: var(--hl-shadow); padding: 34px 22px; display: grid; gap: 24px; }
+  .final .say { display: grid; gap: 12px; align-content: start; }
+  .final h2 { font-size: clamp(34px, 5vw, 54px); line-height: 1; font-weight: 850; }
+  .final p { color: var(--ink-2); font-size: 17px; max-width: 46ch; }
+  .steps { list-style: none; margin: 0; padding: 22px 0 0; border-top: var(--stroke-in) var(--rule-style) var(--soft); display: grid; gap: 16px; counter-reset: s; }
+  .steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; font-size: 14.5px; color: var(--ink-2); }
+  .steps li::before { counter-increment: s; content: counter(s); width: 30px; height: 30px; border-radius: 50%; border: var(--stroke-in) solid var(--cap-edge); background: var(--cap-bg); color: var(--cap-ink); display: grid; place-items: center; font: var(--cap-font); box-shadow: var(--glow); }
+  .steps h3 { font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
+  @media (min-width: 860px) {
+    .final .panel { grid-template-columns: 1fr 1fr; align-items: center; padding: 44px 40px; }
+    .steps { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); }
+  }
+  footer { border-top: var(--stroke) solid var(--edge); padding: 26px 0 40px; color: var(--ink-3); font-size: 13.5px; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
   footer a { color: var(--ink-2); font-weight: 600; }
 
-  /* Integrations: the tools, by what they're for, each in its tile with its logo in ink. */
-  .integ-head { display: grid; gap: 24px; align-items: end; margin-bottom: 32px; }
-  @media (min-width: 900px) { .integ-head { grid-template-columns: 1fr auto; } }
-  .integ-count { padding: 18px 24px; display: flex; align-items: center; gap: 14px; background-color: var(--mint); }
-  .integ-count .big { font: 800 56px/1 var(--sans); letter-spacing: -0.04em; color: var(--accent-2); }
-  .integ-count span:last-child { font-weight: 700; font-size: 15px; max-width: 120px; line-height: 1.25; }
-  .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; padding: 16px; }
-  @media (min-width: 1080px) { .tool-grid { grid-template-columns: repeat(5, 1fr); } }
-  .tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 12px 8px 14px; min-height: 124px; border: 2px solid var(--line); border-radius: 8px; background: var(--white); font-size: 13px; font-weight: 650; transition: transform .12s ease, box-shadow .12s ease; }
-  .tool:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--accent); }
-  .tool svg { width: 30px; height: 30px; fill: var(--ink); }
-  .tool .cat { font: 700 9.5px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
-  .tool .mono { width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 7px; font: 800 13px var(--sans); letter-spacing: -0.02em; }
-  /* Ink blocks, like the app's side panel in Viñeta: something dark for the light page to stand against. */
-  .ink { background: #111418; color: #ffffff; --ink-2: #d2d6dc; --ink-3: #9aa2ae; --mint: rgba(52,211,153,0.16); --white: #1b2028; --line-soft: rgba(255,255,255,0.18); }
-  .ink.halftone { background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1.4px); background-size: 7px 7px; }
-  .ink .caption { border-color: #ffffff; }
-  .ink .point .ico { background: rgba(52,211,153,0.16); border-color: #34d399; color: #34d399; }
-  .ink h2 { color: #ffffff; }
-  .ink .point h4 { color: #ffffff; }
-  .sec-grid { display: grid; gap: 28px; }
-  @media (min-width: 900px) { .sec-grid { grid-template-columns: 0.9fr 1.3fr; gap: 48px; align-items: start; } }
-  .sec-points { display: grid; gap: 18px; }
-  @media (min-width: 700px) { .sec-points { grid-template-columns: 1fr 1fr; } }
-  /* An internal product, as the app shows it: its owner, its link, and each part with the tools found. */
-  .prod-line { display: grid; grid-template-columns: 74px 10px minmax(0,1fr) auto; gap: 8px; align-items: center; font-size: 13px; padding: 4px 0; }
-  .prod-line .k { font: 700 10px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
-  .prod-line .d { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line); }
-  .prod-line .v { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
-  .prod-line .v b { color: var(--ink); }
-  .part { margin-top: 10px; padding-top: 10px; border-top: 2px dashed var(--line); }
-  .part .pn { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-  .part .pn span { font: 600 11.5px var(--mono); color: var(--ink-3); margin-left: 6px; }
-  #sistema .d { display: inline-block; vertical-align: middle; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line); margin-right: 4px; }
-  .d-ok { background: var(--accent); } .d-warn { background: #f2b33d; } .d-bad { background: var(--red); } .d-off { background: #c3c8cf; }
-  /* Plans: which plan each part belongs to (Free in white, Pro in the accent, Team in ink), and the three side by side. */
-  .ptag { display: inline-block; font: 700 10.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 7px; border: 1.5px solid var(--line); border-radius: 5px; background: var(--white); color: var(--ink); white-space: nowrap; }
-  .ptag.pro { background: var(--accent); color: var(--on-accent); }
-  .ptag.team { background: var(--root-bg); color: var(--root-ink); }
-  .plan-note { margin: 24px 0 0; padding-top: 16px; border-top: 2px dashed var(--line); display: grid; gap: 9px; font-size: 14px; color: var(--ink-2); }
-  .plan-note > div { display: flex; gap: 10px; align-items: baseline; }
-  .plan-note .ptag { flex: none; min-width: 56px; text-align: center; }
-  .plans { display: grid; gap: 22px; align-items: stretch; }
-  .plans > * { min-width: 0; }
-  @media (min-width: 1000px) { .plans { grid-template-columns: repeat(3, 1fr); } }
-  .plan { padding: 28px 22px 22px; display: flex; flex-direction: column; gap: 16px; }
-  .plan.pro { background-color: var(--mint); }
-  .plan .n { position: absolute; top: -14px; left: 18px; }
-  .plan h3 { margin: 4px 0 0; font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; }
-  .plan .line { margin: 0; color: var(--ink-2); font-size: 15px; }
-  .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; padding: 12px 0; border-top: 2px dashed var(--line); border-bottom: 2px dashed var(--line); }
-  .price b { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-  .price span { font-size: 13.5px; color: var(--ink-3); }
-  .price .chip { align-self: center; margin-left: auto; background: var(--white); color: var(--ink); }
-  .plan .adds { font: 700 10.5px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
-  .plan .ticks li { font-size: 14.5px; }
-  .plan .foot { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-  .plans-later { margin: 26px 0 0; color: var(--ink-3); font-size: 14.5px; max-width: 760px; }
-  /* The phone: a phone-shaped frame with the app's Hoy, made-up like the other scenes. */
-  .phone { width: 100%; max-width: 310px; margin: 0 auto; padding: 12px; border-radius: 36px; background: var(--root-bg); border: 2.5px solid var(--line); box-shadow: var(--shadow); }
-  .phone .screen { border-radius: 26px; padding: 18px 12px 12px; background-color: var(--paper); background-image: var(--dots); background-size: 7px 7px; display: grid; gap: 10px; }
-  .phone .node { padding: 9px 10px; }
-  .phone .ttl { font-size: 13.5px; }
-  .phone .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 2px; padding-top: 9px; border-top: 2px solid var(--line); font: 700 9.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; color: var(--ink-3); }
-  .phone .tabs b { color: var(--ink); }
-  .soon { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; font-weight: 700; font-size: 15px; }
-  .soon .btn.primary { padding: 10px 16px; }
-  .android-note { margin-top: 10px; font-size: 14px; opacity: .8; }
-  [hidden] { display: none !important; }
+  /* Dark-only structure tokens can't express: the strip becomes a flow line, four nodes on one track with the pulse
+     running between them (the system map's link-flow). The page's only ambient motion besides a failure's beat. */
+  @media (prefers-color-scheme: dark) {
+    .strip .cap { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: #0a0d11; box-shadow: 0 0 0 4px #06080b, 0 0 16px rgba(52,211,153,.45); }
+  }
+  @media (prefers-color-scheme: dark) and (min-width: 1000px) {
+    .strip { padding-top: 42px; }
+    .strip .cap { top: -37px; left: 16px; }
+    .flow { display: block; position: absolute; top: 18px; left: 30px; right: 48px; height: 2px; background: repeating-linear-gradient(90deg, rgba(52,211,153,.9) 0 3px, transparent 3px 11px); background-size: 11px 2px; animation: flow .9s linear infinite; }
+  }
+  @keyframes flow { to { background-position: 11px 0; } }
+
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -258,100 +381,76 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#0B7F5A"/></linearGradient>
-    <linearGradient id="gh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#0B7F5A"/></linearGradient>
+    <linearGradient id="gh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color: var(--logo-from)"/><stop offset="1" style="stop-color: var(--logo-to)"/></linearGradient>
     <symbol id="mark" viewBox="0 0 64 64">
       <path d="M6 34 C10 34 11 30 14 30 S18 38 21 38 S26 25 30 25 S35 44 39 44 S45 16 50 16" fill="none" stroke="url(#gh)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="53.5" cy="16" r="5" fill="#0B7F5A"/>
+      <circle cx="53.5" cy="16" r="5" style="fill: var(--logo-to)"/>
     </symbol>
-    <symbol id="dl" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.5l7.5-1v7H3zM11.5 4.4L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></symbol>
+    <symbol id="i-mac" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.1 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.6 2.8-1.3z"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24"><path fill="currentColor" d="M7.2 9h9.6c.5 0 .9.4.9.9v6.3c0 .5-.4.9-.9.9h-.8v2.5c0 .6-.5 1-1 1s-1-.4-1-1v-2.5h-3v2.5c0 .6-.5 1-1 1s-1-.4-1-1v-2.5h-.8c-.5 0-.9-.4-.9-.9V9.9c0-.5.4-.9.9-.9zM4.6 9.2c.6 0 1 .4 1 1v4.6c0 .6-.4 1-1 1s-1-.4-1-1v-4.6c0-.6.4-1 1-1zm14.8 0c.6 0 1 .4 1 1v4.6c0 .6-.4 1-1 1s-1-.4-1-1v-4.6c0-.6.4-1 1-1zM15.3 3.4l1-1.5c.1-.1 0-.3-.1-.3-.1-.1-.3 0-.3.1l-1 1.5c-.9-.4-1.8-.6-2.9-.6s-2 .2-2.9.6L8.1 1.7c-.1-.1-.2-.2-.3-.1-.1 0-.2.2-.1.3l1 1.5C7.2 4.2 6.3 5.6 6.3 7.2v.8h11.4v-.8c0-1.6-.9-3-2.4-3.8zM9.6 6.1c-.4 0-.7-.3-.7-.7s.3-.7.7-.7.7.3.7.7-.3.7-.7.7zm4.8 0c-.4 0-.7-.3-.7-.7s.3-.7.7-.7.7.3.7.7-.3.7-.7.7z"/></symbol>
   </defs>
 </svg>
 
 <nav>
   <div class="wrap">
-    <a class="brand" href="#"><svg width="30" height="30"><use href="#mark"/></svg><span>ky<b>mo</b></span></a>
-    <div class="nav-links"><a href="#planear">Planear</a><a href="#objetivos">Objetivos</a><a href="#seguimiento">Seguimiento</a><a href="#alertas">Alertas</a><a href="#celular">Celular</a><a href="#planes">Planes</a><a href="#seguridad">Seguridad</a></div>
+    <a class="brand" href="#"><svg width="30" height="30" aria-hidden="true"><use href="#mark"/></svg><span>ky<b>mo</b></span></a>
+    <div class="nav-links"><a href="#funciones">Funciones</a><a href="#celular">Celular</a><a href="#planes">Planes</a><a href="#seguridad">Seguridad</a></div>
     <a class="btn" href="#descargar">Descargar</a>
   </div>
 </nav>
 
 <header class="hero">
   <div class="wrap hero-grid">
-    <div>
-      <span class="caption">El centro de mando de tu trabajo</span>
-      <h1>Toma el control de <span class="mark-hl">tu trabajo.</span></h1>
+    <div class="hero-copy">
+      <h1>Toma el control de tu trabajo.</h1>
       <p class="lead">Tus tareas, lo que te piden y tus objetivos en un solo lugar, con claridad sobre qué hacer hoy y qué importa de verdad. Para ti, y para tu equipo cuando lo lleves a Kymo.</p>
       <div id="descargar">
-        <div class="dl-pair" data-pair="top"><a class="btn primary dl-win" href="https://github.com/kymo-app/releases/releases/latest/download/Kymo-Windows.exe"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l7.5-1v7H3zM11.5 4.4L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg><span>Descargar para Windows</span></a><a class="btn primary dl-mac" href="https://github.com/kymo-app/releases/releases/latest/download/Kymo-Mac-arm64.dmg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.1 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.6 2.8-1.3z"/></svg><span>Descargar para Mac</span></a></div>
+        <div class="dl-pair" data-pair="top"><a class="btn primary dl-win" href="https://github.com/kymo-app/releases/releases/latest/download/Kymo-Windows.exe"><svg aria-hidden="true"><use href="#i-win"/></svg><span>Descargar para Windows</span></a><a class="btn primary dl-mac" href="https://github.com/kymo-app/releases/releases/latest/download/Kymo-Mac-arm64.dmg"><svg aria-hidden="true"><use href="#i-mac"/></svg><span>Descargar para Mac</span></a></div>
         <div class="others" id="others"><span id="meta">Para Windows 10 y 11, y macOS 13 o más reciente.</span> ¿Mac con Intel? <a class="dl-intel" href="https://github.com/kymo-app/releases/releases/latest/download/Kymo-Mac-x64.dmg">Descárgala aquí</a>.</div>
       </div>
-      <div class="proof"><span>Empieza gratis</span><span>36 integraciones</span><span>Cifrado AES-256</span><span>Tú decides qué ve la IA</span></div>
     </div>
 
-    <div class="hero-comic" aria-hidden="true">
-      <div class="panel big halftone">
-        <div class="ph">Hoy · lo que te cabe</div>
-        <div class="meter" style="margin-bottom:12px"><i style="width:46%;background:var(--accent)"></i><i style="width:22%;background:var(--accent-mid)"></i><i style="width:14%;background:var(--mint)"></i></div>
-        <div class="row"><span class="box on"></span><span class="t">Cerrar el tablero de retención</span><span class="chip c-obj">Objetivo Q4</span></div>
-        <div class="row"><span class="box"></span><span class="t">Revisar la propuesta de precios</span><span class="chip c-due">Vence hoy</span></div>
-        <div class="row" style="margin-bottom:0"><span class="box"></span><span class="t">Ventas de octubre para Finanzas</span><span class="chip c-req">Pedido</span></div>
-      </div>
-      <div class="panel">
-        <div class="ph">Objetivos</div>
-        <div class="kpi">68%<small>del Q4</small></div>
-        <div class="meter" style="margin-top:10px"><i style="width:68%;background:var(--accent)"></i></div>
-      </div>
-      <div class="panel" style="background:var(--rose)">
-        <div class="ph" style="color:var(--ink-2)">Alertas</div>
-        <div class="kpi">1<small>alta · GitHub</small></div>
-        <div style="font-size:12.5px;margin-top:8px;color:var(--ink-2)">Causa y solución propuestas</div>
+    <div class="panel hoy" aria-hidden="true">
+      <div class="scene">
+        <div style="display:flex;justify-content:space-between;gap:8px"><span class="k">Hoy, lo que te cabe</span><span class="k">26 / 30 h</span></div>
+        <div class="meter"><i style="width:62%"></i><i class="soft" style="width:22%"></i></div>
+        <div class="row"><span class="box on"></span><span class="t">Cerrar el tablero de retención</span><span class="ch obj">Objetivo Q4</span></div>
+        <div class="row"><span class="box"></span><span class="t">Revisar la propuesta de precios</span><span class="ch due">Vence hoy</span></div>
+        <div class="row"><span class="box"></span><span class="t">Ventas de octubre para Finanzas</span><span class="ch">Pedido</span></div>
       </div>
     </div>
+    <div class="panel obj" aria-hidden="true"><span class="k">Objetivos</span><div class="kpi">68%<small>del Q4</small></div><div class="meter" style="margin-top:12px"><i style="width:68%"></i></div></div>
+    <div class="panel al" aria-hidden="true"><span class="k">Alertas</span><div class="kpi">1<small>alta, GitHub</small></div><p style="font-size:13px;margin-top:8px;color:var(--ink-2)">Con causa y solución propuestas.</p></div>
   </div>
 </header>
 
-<section class="strip-sec">
+<section class="sec">
   <div class="wrap">
-    <div class="section-head">
-      <span class="caption light">Cómo funciona</span>
-      <h2>De un mensaje perdido a un objetivo que avanza.</h2>
-    </div>
+    <div class="head"><h2>De un mensaje perdido a un objetivo que avanza.</h2></div>
     <div class="strip">
-      <div class="panel frame">
-        <span class="caption n">1 · Llega</span>
-        <div class="art halftone">
-          <div class="bubble" style="font-size:13px">¿Me pasas las ventas de octubre antes del viernes?</div>
-          <div style="font:600 11px var(--mono);color:var(--ink-3);margin-top:8px">Slack · Teams · Gmail</div>
-        </div>
+      <i class="flow" aria-hidden="true"></i>
+      <div class="panel">
+        <span class="cap">1</span>
+        <div class="scene" aria-hidden="true"><div class="bubble" style="margin-bottom:6px">¿Me pasas las ventas de octubre antes del viernes?</div><span class="k">Slack, Teams o Gmail</span></div>
         <h3>Te piden algo</h3>
         <p>La IA lee tus menciones, mensajes y correos, y reconoce los pedidos reales.</p>
       </div>
-      <div class="panel frame">
-        <span class="caption n">2 · Se ordena</span>
-        <div class="art halftone">
-          <div class="row" style="margin:0"><span class="box"></span><span class="t">Ventas de octubre</span><span class="chip c-due">Vie</span></div>
-          <div class="tags" style="margin:0"><span class="chip c-alta">Urgente</span><span class="chip c-v">Esfuerzo 3</span><span class="chip c-obj">Objetivo</span></div>
-        </div>
+      <div class="panel">
+        <span class="cap">2</span>
+        <div class="scene" aria-hidden="true"><div class="row"><span class="box"></span><span class="t">Ventas de octubre</span><span class="ch due">Vie</span></div><div class="chips"><span class="ch hot">Urgente</span><span class="ch">Esfuerzo 3</span><span class="ch obj">Objetivo</span></div></div>
         <h3>Se vuelve tarea</h3>
         <p>Con prioridad, esfuerzo y fecha sugeridos, en Jira, Notion, ClickUp o la lista de Kymo.</p>
       </div>
-      <div class="panel frame">
-        <span class="caption n">3 · Se planea</span>
-        <div class="art halftone">
-          <div style="font:600 11.5px var(--mono);display:flex;justify-content:space-between"><span>Semana</span><span>26 / 30 h</span></div>
-          <div class="meter"><i style="width:58%;background:var(--accent)"></i><i style="width:28%;background:var(--accent-mid)"></i></div>
-          <div style="font-size:12.5px;color:var(--ink-2)">Entra el jueves, después de tus reuniones.</div>
-        </div>
+      <div class="panel">
+        <span class="cap">3</span>
+        <div class="scene" aria-hidden="true"><div style="display:flex;justify-content:space-between"><span class="k">Semana</span><span class="k">26 / 30 h</span></div><div class="meter"><i style="width:58%"></i><i class="soft" style="width:28%"></i></div><span style="font-size:12.5px;color:var(--ink-2)">Entra el jueves, después de tus reuniones.</span></div>
         <h3>Entra en tu semana</h3>
         <p>Según lo que de verdad te cabe, con tus reuniones y tu ritmo.</p>
       </div>
-      <div class="panel frame">
-        <span class="caption n">4 · Suma</span>
-        <div class="art halftone">
-          <div class="node" style="padding:7px 8px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><div class="lbl">Objetivo</div><div class="ttl" style="font-size:13.5px">Finanzas cierra sin conciliar a mano</div>
-            <div class="pr"><div class="meter"><i style="width:72%;background:var(--accent)"></i></div>72%</div></div>
-        </div>
+      <div class="panel">
+        <span class="cap">4</span>
+        <div class="scene" aria-hidden="true"><div class="node"><span class="k">Objetivo</span><div class="ttl">Finanzas cierra sin conciliar a mano</div><div class="pr"><div class="meter"><i style="width:72%"></i></div>72%</div></div></div>
         <h3>Empuja un objetivo</h3>
         <p>Cada tarea dice a qué aporta: ves el avance real, no el que alguien reporta.</p>
       </div>
@@ -359,303 +458,268 @@
   </div>
 </section>
 
-<section class="feat" id="planear">
-  <div class="wrap feat-grid">
-    <div class="feat-copy">
-      <span class="caption">Planear</span>
-      <h2>Sabe qué hacer hoy, y que nada se te escape.</h2>
-      <p>Kymo identifica el trabajo que llega por todos lados y lo convierte en un plan realista.</p>
-      <ul class="ticks">
-        <li><b>Pedidos detectados por IA</b> en Slack, Teams y Gmail, con quién lo pidió, para quién y desde dónde, y convertidos en tareas de Jira, Notion o ClickUp con un clic.</li>
-        <li><b>Tu semana según tu capacidad</b>: prioriza contra tus reuniones y tu ritmo, y te avisa lo que vence, se atrasa o se bloquea.</li>
-        <li><b>Proyectos partidos en hitos y tareas</b>, con un cronograma que respeta la carga de cada persona.</li>
-        <li><b>Lo que pediste y sigue sin respuesta</b>, para no tener que acordarte de todo.</li>
-      </ul>
-      <div class="plan-note">
-        <div><span class="ptag">Free</span><span>Tu semana, tus tareas y hasta 3 proyectos, en tu computador.</span></div>
-        <div><span class="ptag pro">Pro</span><span>Los pedidos que detecta la IA y lo que pediste y sigue sin respuesta.</span></div>
-        <div><span class="ptag team">Team</span><span>Los pedidos del equipo, compartidos.</span></div>
-      </div>
-    </div>
-    <div class="panel scene halftone">
-      <div class="bubble"><b>Ana · #finanzas</b><br>¿Puedes revisar el cierre de cartera antes del viernes?</div>
-      <div class="arrow">↓</div>
-      <div class="node" style="margin-bottom:12px">
-        <div class="lbl">Pedido detectado</div>
-        <div class="ttl">Revisar el cierre de cartera</div>
-        <div class="tags"><span class="chip c-alta">Urgente</span><span class="chip c-due">Vence vie</span><span class="chip c-v">Esfuerzo 2</span><span class="chip c-obj">Cierre sin fricción</span></div>
-        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="btn mini" style="background:var(--accent);color:var(--on-accent)">Guardar como tarea</span><span class="btn mini">Ya se resolvió</span></div>
-      </div>
-      <div class="node">
-        <div class="lbl">Tu semana</div>
-        <div class="days">
-          <div>L<div class="col"><i style="height:80%"></i></div></div>
-          <div>M<div class="col"><i style="height:95%"></i></div></div>
-          <div>M<div class="col"><i style="height:60%"></i></div></div>
-          <div>J<div class="col"><i style="height:70%;background:var(--accent-mid)"></i></div></div>
-          <div>V<div class="col"><i style="height:45%"></i></div></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="feat flip" id="objetivos">
-  <div class="wrap feat-grid">
-    <div class="feat-copy">
-      <span class="caption">Objetivos</span>
-      <h2>Que el trabajo de todos los días empuje lo que importa.</h2>
-      <p>De la estrategia a la tarea, en una sola línea: sabes qué parte del esfuerzo mueve los objetivos y cuál se va en el día a día.</p>
-      <ul class="ticks">
-        <li><b>Estrategia, objetivos, proyectos y tareas</b> conectados, con cómo se mide cada objetivo.</li>
-        <li><b>El plan del trimestre en minutos</b>: tráelo de un documento de Drive o ármalo con la app a partir del trabajo real del equipo.</li>
-        <li><b>Cada tarea dice a qué objetivo aporta</b>, clasificada por la IA y corregida por ti.</li>
-        <li><b>Revisión con evidencia</b>: el avance sale de lo que se hizo, no de un reporte.</li>
-      </ul>
-      <div class="plan-note">
-        <div><span class="ptag">Free</span><span>Tus objetivos y proyectos, escritos por ti, con su avance.</span></div>
-        <div><span class="ptag pro">Pro</span><span>Armados con IA, y cada tarea ligada sola a su objetivo.</span></div>
-        <div><span class="ptag team">Team</span><span>Los objetivos y proyectos de todo el equipo.</span></div>
-      </div>
-    </div>
-    <div class="panel scene halftone">
-      <div class="tree">
-        <div class="node root"><div class="lbl">Estrategia Q4</div><div class="ttl">Decisiones con datos en los que el negocio confía</div></div>
-        <div class="children">
-          <div class="node"><div class="lbl">Objetivo</div><div class="ttl">Finanzas cierra el mes sin conciliar a mano</div><div class="pr"><div class="meter"><i style="width:72%;background:var(--accent)"></i></div>72%</div></div>
-          <div class="node"><div class="lbl">Objetivo</div><div class="ttl">El tablero de dirección nunca falla</div><div class="pr"><div class="meter"><i style="width:54%;background:var(--accent)"></i></div>54%</div></div>
-          <div class="node"><div class="lbl">Objetivo</div><div class="ttl">Un agente que responde preguntas sobre los datos</div><div class="pr"><div class="meter"><i style="width:31%;background:var(--accent-mid)"></i></div>31%</div></div>
-        </div>
-        <div class="node" style="background:var(--mint)"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;font:700 12.5px var(--mono)"><span>Esta semana</span><span>64% empuja objetivos · 36% día a día</span></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="feat" id="seguimiento">
-  <div class="wrap feat-grid">
-    <div class="feat-copy">
-      <span class="caption">Seguimiento</span>
-      <h2>Todo el avance a la vista, sin pedir reportes.</h2>
-      <p>Para quien lidera: la foto real del equipo, todos los días. Para quien hace el trabajo: sus pendientes y su progreso, sin reportar a mano.</p>
-      <ul class="ticks">
-        <li><b>La carga de cada persona</b> frente a lo que le cabe, con lo vencido, lo bloqueado y lo que está en riesgo.</li>
-        <li><b>Tus 1:1 preparados</b> con el trabajo, los logros y el crecimiento de cada quien, y agendados viendo quién está libre.</li>
-        <li><b>Cuándo hace falta alguien más</b>: si la sobrecarga se sostiene o alguien se va, Kymo lo muestra con la evidencia, qué objetivos se atrasan y el perfil a buscar.</li>
-        <li><b>El contexto del equipo</b>: una memoria que aprende cómo trabajan y qué vocabulario usan.</li>
-        <li><b>Progreso que motiva</b>: temporadas que se juegan de nuevo, misiones, recompensas que rotan y personajes por desbloquear, sin rankings ni comparaciones.</li>
-      </ul>
-      <div class="plan-note">
-        <div><span class="ptag">Free</span><span>Tu progreso: temporadas, misiones y personajes.</span></div>
-        <div><span class="ptag team">Team</span><span>La carga de cada persona, los 1:1, cuándo hace falta alguien más y el contexto del equipo. El seguimiento lo ve solo quien lidera.</span></div>
-      </div>
-    </div>
-    <div class="panel scene halftone">
-      <div class="ph">Tu equipo esta semana</div>
-      <div class="person"><span class="avatar" style="background:var(--mint)">LM</span><div><div class="name">Laura</div><div class="meter"><i style="width:78%;background:var(--accent)"></i></div></div><span class="chip c-obj">En ritmo</span></div>
-      <div class="person"><span class="avatar" style="background:var(--sky)">JR</span><div><div class="name">Julián</div><div class="meter"><i style="width:100%;background:var(--red)"></i></div></div><span class="chip c-alta">Sobrecargado</span></div>
-      <div class="person"><span class="avatar" style="background:var(--sun)">CP</span><div><div class="name">Camila</div><div class="meter"><i style="width:55%;background:var(--accent)"></i></div></div><span class="chip c-due">2 vencidas</span></div>
-      <div class="person" style="margin-bottom:0"><span class="avatar" style="background:var(--violet)">DS</span><div><div class="name">Daniel</div><div class="meter"><i style="width:64%;background:var(--accent)"></i></div></div><span class="chip c-v">1:1 mañana</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="feat flip" id="alertas">
-  <div class="wrap feat-grid">
-    <div class="feat-copy">
-      <span class="caption">Alertas</span>
-      <h2>Detecta los fallos antes de que se acumulen.</h2>
-      <p>Para equipos de desarrollo: Kymo vigila tus herramientas, entiende cómo se conectan y, cuando algo se rompe, te dice la causa y no solo el síntoma.</p>
-      <ul class="ticks">
-        <li><b>GitHub, dbt Cloud, BigQuery, Databricks, Airbyte, RudderStack, Amplitude, Sentry, Datadog y Vertex AI</b>, y tus productos internos, revisados cada hora sin IA y sin costo.</li>
-        <li><b>Un fallo, una alerta: la de su dueño.</b> Si dos herramientas ven el mismo problema, ves una sola alerta, con lo que vio la otra como contexto. Y te avisa una sola vez.</li>
-        <li><b>La causa, no el síntoma</b>: una tabla atrasada dice por qué (el sync que falla, el job que no corrió), qué deja atrás y a qué dashboards o productos críticos llega.</li>
-        <li><b>Sin ruido</b>: los errores que de verdad son nuevos o volvieron, solo los modelos que están en producción, nada de tablas temporales. Lo que ya se arregló queda «en observación», a la vista.</li>
-        <li><b>Análisis con IA para lo grave</b>, un <b>plan de fallos</b> que ataca el resto por causa, y <b>Radar</b> para lo que nadie está viendo.</li>
-      </ul>
-      <div class="plan-note">
-        <div><span class="ptag">Free</span><span>Los fallos de tus herramientas, revisados en tu computador.</span></div>
-        <div><span class="ptag pro">Pro</span><span>El análisis con IA de lo grave.</span></div>
-        <div><span class="ptag team">Team</span><span>Los fallos de todo el equipo, compartidos, y los de sus productos internos.</span></div>
-      </div>
-    </div>
-    <div class="panel scene halftone">
-      <div class="alert-head"><span class="pulse"></span><span class="t">El deploy a producción falla en main</span><span class="chip c-alta">Alta</span></div>
-      <div class="analysis">
-        <div class="node"><div class="lbl">Causa probable · confianza alta</div><p>Una dependencia actualizada el martes rompió los tests de integración del módulo de pagos.</p></div>
-        <div class="node"><div class="lbl">Impacto</div><p>Los cambios de 3 personas están frenados y el arreglo del checkout no llega a producción.</p></div>
-        <div class="node" style="background:var(--mint)"><div class="lbl">Solución propuesta</div><p>Fijar la versión de la librería de pagos y volver a correr el workflow · <b>Camila</b></p>
-          <div class="src"><span class="chip c-v">Runbook en Drive</span><span class="chip c-req">Hilo en Slack</span><span class="chip c-due">Pasó en agosto</span></div></div>
-        <div class="node"><div class="lbl">También lo ve</div><p>Portal de ventas, en sus despliegues: es el mismo fallo, así que va en esta alerta y no en otra.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="feat" id="sistema">
-  <div class="wrap feat-grid">
-    <div class="feat-copy">
-      <span class="caption">El sistema</span>
-      <h2>Tu stack entero, entendido como un todo.</h2>
-      <p>Kymo no solo conecta herramientas: arma el mapa de cómo se alimentan entre ellas, desde donde nacen los datos hasta quien los usa, y lo mantiene al día cada hora, sin IA.</p>
-      <ul class="ticks">
-        <li><b>Cada herramienta en su papel</b>: ingesta, bodega, transformación, modelos, consumo y orquestación. Kymo lo propone, y tú arrastras lo que no cuadre.</li>
-        <li><b>Pieza con pieza</b>: qué tabla carga cada conexión, qué modelo la lee y qué reporte la usa, sacado del linaje real de tus herramientas. Lo que supone, lo marca como supuesto.</li>
-        <li><b>Ve también lo que no conectaste</b>: los reportes de Looker Studio, Looker y Metabase y los DAGs de Airflow aparecen solos, por las huellas que dejan en BigQuery.</li>
-        <li><b>Abre cualquier pieza</b> y mira lo que Kymo entiende de ella: sus jobs y horarios, sus tablas, sus modelos en producción, y lo que todavía no sabe.</li>
-        <li><b>Hecho por papeles, no por marcas</b>: BigQuery o Databricks, dbt o Airflow, Vertex AI o MLflow; el mismo mapa y las mismas reglas.</li>
-      </ul>
-      <div class="plan-note">
-        <div><span class="ptag team">Team</span><span>El mapa del sistema es del equipo: llega con Team.</span></div>
-      </div>
-    </div>
-    <div class="panel scene halftone">
-      <div class="ph">El sistema · 1 pieza con fallos graves</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">
-        <div><div class="ph" style="margin-bottom:6px">Ingesta</div><div class="node" style="padding:7px 8px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="d d-bad"></span> <b>Airbyte</b></div><div class="node" style="padding:7px 8px;margin-top:6px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="d d-ok"></span> RudderStack</div></div>
-        <div><div class="ph" style="margin-bottom:6px">Bodega</div><div class="node" style="padding:7px 8px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="d d-warn"></span> BigQuery</div></div>
-        <div><div class="ph" style="margin-bottom:6px">Transformación</div><div class="node" style="padding:7px 8px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="d d-bad"></span> dbt</div></div>
-        <div><div class="ph" style="margin-bottom:6px">Consumo</div><div class="node" style="padding:7px 8px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="d d-bad"></span> Looker St.</div><div class="node" style="padding:7px 8px;margin-top:6px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="d d-ok"></span> Amplitude</div></div>
-      </div>
-      <div class="node"><div class="lbl">Por qué ventas no se actualiza</div><p>El sync «App → BigQuery» de Airbyte está fallando. Deja atrás: Bodega → Transformación → Consumo · llega a <b>Reporte de ventas</b>, marcado crítico.</p>
-        <div class="src"><span class="chip c-alta">Alta</span><span class="chip c-v">Sin IA</span><span class="chip c-due">Cada hora</span></div></div>
-    </div>
-  </div>
-</section>
-
-<section class="feat flip" id="productos">
-  <div class="wrap feat-grid">
-    <div class="feat-copy">
-      <span class="caption">Productos internos</span>
-      <h2>Lo que construye tu equipo, vigilado como cualquier herramienta.</h2>
-      <p>Pon el link de cada producto y sus repos de GitHub. Kymo encuentra solo cómo se entra, dónde corre cada parte y con qué está hecha, y te dice qué puede vigilar y qué falta conectar.</p>
-      <ul class="ticks">
-        <li><b>Uno o varios repos por producto</b>: los microfrontends en uno, el backend en otro, cada parte con sus herramientas y sus servicios.</li>
-        <li><b>Nada se asume, se encuentra</b>: Cloud Run, Vercel, AWS, Cloudflare Access, Okta, Sentry, Datadog… cada herramienta dice si se lee, si falta conectarla o si todavía no tiene conector.</li>
-        <li><b>Si responde, sus errores y sus despliegues</b>, cada hora, en Alertas, con la parte y la fuente de cada fallo.</li>
-        <li><b>Cada producto con su dueño</b>: sus fallos le llegan a quien lo lleva, y Hoy te avisa si alguno no tiene.</li>
-      </ul>
-      <div class="plan-note">
-        <div><span class="ptag team">Team</span><span>Los productos internos son del equipo: llegan con Team.</span></div>
-      </div>
-    </div>
-    <div class="panel scene halftone">
-      <div class="node">
-        <div style="display:flex;align-items:center;gap:10px"><span class="pulse" style="background:#f2b33d;animation:none"></span><span class="ttl" style="flex:1">Portal de ventas</span><span class="chip c-obj">2 repos</span></div>
-        <div style="font:600 11.5px var(--mono);color:var(--ink-3);margin:4px 0 8px">ventas.tuempresa.com</div>
-        <div class="prod-line"><span class="k">Owner</span><span class="d d-ok"></span><span class="v"><b>Camila</b> · sus fallos le llegan a ella</span><span></span></div>
-        <div class="prod-line"><span class="k">Acceso</span><span class="d d-ok"></span><span class="v"><b>Cloudflare Access</b> · responde (200, 180 ms)</span><span></span></div>
-        <div class="part">
-          <div class="pn">Microfrontends<span>org/ventas-web</span></div>
-          <div class="prod-line"><span class="k">Corre en</span><span class="d d-off"></span><span class="v"><b>Vercel</b> · sin conector todavía</span><span></span></div>
-          <div class="prod-line"><span class="k">Código</span><span class="d d-bad"></span><span class="v"><b>GitHub</b> · falla «Deploy»</span><span class="chip c-alta">Alta</span></div>
-        </div>
-        <div class="part">
-          <div class="pn">Backend<span>org/ventas-api · api.ventas.tuempresa.com</span></div>
-          <div class="prod-line"><span class="k">Corre en</span><span class="d d-warn"></span><span class="v"><b>Google Cloud</b> · 9 errores en la última hora</span><span></span></div>
-          <div class="prod-line"><span class="k">Monitoreo</span><span class="d d-warn"></span><span class="v"><b>Datadog</b> · 1 monitor en alerta</span><span class="chip c-due">Media</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-<section class="feat" id="celular">
-  <div class="wrap feat-grid">
-    <div class="feat-copy">
-      <span class="caption">Celular</span>
-      <h2>Lo miras en segundos y lo resuelves con un toque.</h2>
-      <p>El celular es a Kymo lo que el reloj al teléfono: te avisa a tiempo, lo miras de un vistazo y actúas con uno o dos toques. Lo que pide más calma, como planear o configurar, se sigue en el computador.</p>
-      <ul class="ticks">
-        <li><b>Hoy, de un vistazo</b>: la carga de tu semana y lo que no puede esperar.</li>
-        <li><b>Decides deslizando</b>: aceptas o descartas un pedido, te encargas de un fallo o lo escalas con tu manager, y despejas tu día en un minuto.</li>
-        <li><b>Tu semana en la mano</b>: marcas lo que terminaste y mueves una tarea a otra semana viendo cuánto le cabe a cada una.</li>
-        <li><b>Cierras la semana</b> con un toque por cada cosa que ya quedó lista.</li>
-        <li><b>Tus 1:1, camino a la reunión</b>: quién necesita atención y la preparación de cada conversación, cifrada para que solo la abras tú.</li>
-      </ul>
-      <div class="soon"><span class="ptag pro">Pro</span><span class="ptag team">Team</span><a class="btn primary dl-android" href="https://github.com/kymo-app/releases/releases/download/android/Kymo-Android.apk"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 9h9.6c.5 0 .9.4.9.9v6.3c0 .5-.4.9-.9.9h-.8v2.5c0 .6-.5 1-1 1s-1-.4-1-1v-2.5h-3v2.5c0 .6-.5 1-1 1s-1-.4-1-1v-2.5h-.8c-.5 0-.9-.4-.9-.9V9.9c0-.5.4-.9.9-.9zM4.6 9.2c.6 0 1 .4 1 1v4.6c0 .6-.4 1-1 1s-1-.4-1-1v-4.6c0-.6.4-1 1-1zm14.8 0c.6 0 1 .4 1 1v4.6c0 .6-.4 1-1 1s-1-.4-1-1v-4.6c0-.6.4-1 1-1zM15.3 3.4l1-1.5c.1-.1 0-.3-.1-.3-.1-.1-.3 0-.3.1l-1 1.5c-.9-.4-1.8-.6-2.9-.6s-2 .2-2.9.6L8.1 1.7c-.1-.1-.2-.2-.3-.1-.1 0-.2.2-.1.3l1 1.5C7.2 4.2 6.3 5.6 6.3 7.2v.8h11.4v-.8c0-1.6-.9-3-2.4-3.8zM9.6 6.1c-.4 0-.7-.3-.7-.7s.3-.7.7-.7.7.3.7.7-.3.7-.7.7zm4.8 0c-.4 0-.7-.3-.7-.7s.3-.7.7-.7.7.3.7.7-.3.7-.7.7z"/></svg><span>Descargar para Android</span></a><span>iPhone, muy pronto</span></div>
-      <p class="android-note">En Android, la primera vez te pide permitir instalar apps de fuentes desconocidas: Kymo todavía no está en Play Store. Luego la vinculas con el código que te da Kymo en tu computador.</p>
-      <div class="plan-note">
-        <div><span class="ptag team">Team</span><span>Los 1:1 y el equipo, para quien lo lidera, y el mapa del sistema en Alertas.</span></div>
-      </div>
-    </div>
-    <div class="panel scene halftone">
-      <div class="phone" aria-hidden="true">
-        <div class="screen">
-          <div class="ph" style="margin-bottom:0">Hoy · tu semana</div>
-          <div style="display:flex;justify-content:space-between;font:600 11.5px var(--mono)"><span>Llevas</span><span>26 / 30 h</span></div>
-          <div class="meter"><i style="width:62%;background:var(--accent)"></i><i style="width:24%;background:var(--accent-mid)"></i></div>
-          <div class="node">
-            <div class="lbl">Pedido nuevo · Slack</div>
-            <div class="ttl">Ventas de octubre para Finanzas</div>
-            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="btn mini" style="background:var(--accent);color:var(--on-accent)">Aceptar</span><span class="btn mini">Descartar</span></div>
-          </div>
-          <div class="alert-head" style="padding:9px 10px"><span class="pulse"></span><span class="t" style="font-size:13px">El deploy a producción falla</span><span class="chip c-alta">Alta</span></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn mini">Ya lo vi</span><span class="btn mini">Revisar en el computador</span></div>
-          <div class="row" style="margin:0"><span class="box on"></span><span class="t">Cerrar el tablero de retención</span><span class="chip c-obj">Hecho</span></div>
-          <div class="tabs"><b>Hoy</b><span>Semana</span><span>Pedidos</span><span>Alertas</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-<section class="more">
+<section class="sec" id="funciones">
   <div class="wrap">
-    <div class="section-head">
-      <span class="caption light">Y además</span>
+    <div class="head">
+      <h2>Lo que Kymo hace por ti, y por tu equipo.</h2>
+      <p>Cada función dice en qué plan está. Abre «Qué incluye» para ver todo lo que trae.</p>
+    </div>
+    <div class="bento">
+
+      <article class="panel tile big t-plan" id="planear">
+        <div class="fhead"><span class="fname">Planear</span><span class="tiers"><span class="tier">Free</span><span class="tier pro">Pro</span><span class="tier team">Team</span></span></div>
+        <div class="split">
+          <div class="copy">
+            <h3>Sabe qué hacer hoy, y que nada se te escape.</h3>
+            <p class="say">Kymo identifica el trabajo que llega por todos lados y lo convierte en un plan realista.</p>
+            <details open>
+              <summary>Qué incluye</summary>
+              <ul class="ticks">
+                <li><b>Pedidos detectados por IA</b> en Slack, Teams y Gmail, con quién lo pidió, para quién y desde dónde, y convertidos en tareas de Jira, Notion o ClickUp con un clic.</li>
+                <li><b>Tu semana según tu capacidad</b>: prioriza contra tus reuniones y tu ritmo, y te avisa lo que vence, se atrasa o se bloquea.</li>
+                <li><b>Proyectos partidos en hitos y tareas</b>, con un cronograma que respeta la carga de cada persona.</li>
+                <li><b>Lo que pediste y sigue sin respuesta</b>, para no tener que acordarte de todo.</li>
+              </ul>
+              <div class="plan-note">
+                <div><span class="tier">Free</span><span>Tu semana, tus tareas y hasta 3 proyectos, en tu computador.</span></div>
+                <div><span class="tier pro">Pro</span><span>Los pedidos que detecta la IA y lo que pediste y sigue sin respuesta.</span></div>
+                <div><span class="tier team">Team</span><span>Los pedidos del equipo, compartidos.</span></div>
+              </div>
+            </details>
+          </div>
+          <div class="scene" aria-hidden="true">
+            <div class="bubble"><b>Ana en #finanzas</b><br>¿Puedes revisar el cierre de cartera antes del viernes?</div>
+            <div class="node">
+              <span class="k">Pedido detectado</span>
+              <div class="ttl">Revisar el cierre de cartera</div>
+              <div class="chips" style="margin-top:7px"><span class="ch hot">Urgente</span><span class="ch due">Vence vie</span><span class="ch">Esfuerzo 2</span><span class="ch obj">Cierre sin fricción</span></div>
+              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="btn mini primary">Guardar como tarea</span><span class="btn mini">Ya se resolvió</span></div>
+            </div>
+            <div class="node">
+              <span class="k">Tu semana</span>
+              <div class="days">
+                <div>L<div class="col"><i style="height:80%"></i></div></div>
+                <div>M<div class="col"><i style="height:95%"></i></div></div>
+                <div>M<div class="col"><i style="height:60%"></i></div></div>
+                <div>J<div class="col"><i class="soft" style="height:70%"></i></div></div>
+                <div>V<div class="col"><i style="height:45%"></i></div></div>
+              </div>
+            </div>
+            <div class="node">
+              <span class="k">Lo que pediste, sin respuesta</span>
+              <div class="row" style="margin-top:7px"><span class="t">Datos de churn para Producto</span><span class="ch due">Hace 3 días</span></div>
+              <div class="row" style="margin-top:6px"><span class="t">Aprobación del presupuesto Q1</span><span class="ch">Ayer</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel tile big t-cel" id="celular">
+        <div class="fhead"><span class="fname">Celular</span><span class="tiers"><span class="tier pro">Pro</span><span class="tier team">Team</span></span></div>
+        <h3>Lo miras en segundos y lo resuelves con un toque.</h3>
+        <p class="say">Te avisa a tiempo, lo miras de un vistazo y actúas con uno o dos toques.</p>
+        <div class="phone" aria-hidden="true">
+          <div class="screen">
+            <div style="display:flex;justify-content:space-between"><span class="k">Hoy</span><span class="k">26 / 30 h</span></div>
+            <div class="meter"><i style="width:62%"></i><i class="soft" style="width:24%"></i></div>
+            <div class="node"><span class="k">Pedido nuevo, Slack</span><div class="ttl" style="font-size:13px">Ventas de octubre para Finanzas</div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><span class="btn mini primary">Aceptar</span><span class="btn mini">Descartar</span></div></div>
+            <div class="alert-head" style="padding:7px 9px"><span class="pulse"></span><span class="t" style="font-size:12.5px">El deploy a producción falla</span></div>
+            <div class="row"><span class="box on"></span><span class="t">Cerrar el tablero de retención</span></div>
+            <div class="tabs"><b>Hoy</b><span>Semana</span><span>Pedidos</span><span>Alertas</span></div>
+          </div>
+        </div>
+        <div class="cel-dl"><a class="btn dl-android" href="https://github.com/kymo-app/releases/releases/download/android/Kymo-Android.apk"><svg aria-hidden="true"><use href="#i-android"/></svg><span>Descargar para Android</span></a><span>iPhone, muy pronto</span></div>
+        <p class="note">En Android, la primera vez te pide permitir instalar apps de fuentes desconocidas: Kymo todavía no está en Play Store. Luego la vinculas con el código que te da Kymo en tu computador.</p>
+        <details>
+          <summary>Qué incluye</summary>
+          <p class="more-p">El celular es a Kymo lo que el reloj al teléfono. Lo que pide más calma, como planear o configurar, se sigue en el computador.</p>
+          <ul class="ticks">
+            <li><b>Hoy, de un vistazo</b>: la carga de tu semana y lo que no puede esperar.</li>
+            <li><b>Decides deslizando</b>: aceptas o descartas un pedido, te encargas de un fallo o lo escalas con tu manager, y despejas tu día en un minuto.</li>
+            <li><b>Tu semana en la mano</b>: marcas lo que terminaste y mueves una tarea a otra semana viendo cuánto le cabe a cada una.</li>
+            <li><b>Cierras la semana</b> con un toque por cada cosa que ya quedó lista.</li>
+            <li><b>Tus 1:1, camino a la reunión</b>: quién necesita atención y la preparación de cada conversación, cifrada para que solo la abras tú.</li>
+          </ul>
+          <div class="plan-note">
+            <div><span class="tier team">Team</span><span>Los 1:1 y el equipo, para quien lo lidera, y el mapa del sistema en Alertas.</span></div>
+          </div>
+        </details>
+      </article>
+
+      <article class="panel tile t-obj" id="objetivos">
+        <div class="fhead"><span class="fname">Objetivos</span><span class="tiers"><span class="tier">Free</span><span class="tier pro">Pro</span><span class="tier team">Team</span></span></div>
+        <h3>Que el trabajo de todos los días empuje lo que importa.</h3>
+        <p class="say">De la estrategia a la tarea, en una sola línea: sabes qué parte del esfuerzo mueve los objetivos y cuál se va en el día a día.</p>
+        <div class="scene" aria-hidden="true">
+          <div class="node root"><span class="k">Estrategia Q4</span><div class="ttl">Decisiones con datos en los que el negocio confía</div></div>
+          <div class="kids">
+            <div class="node"><div class="ttl">Finanzas cierra el mes sin conciliar a mano</div><div class="pr"><div class="meter"><i style="width:72%"></i></div>72%</div></div>
+            <div class="node"><div class="ttl">El tablero de dirección nunca falla</div><div class="pr"><div class="meter"><i style="width:54%"></i></div>54%</div></div>
+            <div class="node"><div class="ttl">Un agente que responde preguntas sobre los datos</div><div class="pr"><div class="meter"><i class="soft" style="width:31%"></i></div>31%</div></div>
+          </div>
+          <div class="node hl" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-weight:700;font-size:12.5px"><span>Esta semana</span><span>64% empuja objetivos, 36% día a día</span></div>
+        </div>
+        <details>
+          <summary>Qué incluye</summary>
+          <ul class="ticks">
+            <li><b>Estrategia, objetivos, proyectos y tareas</b> conectados, con cómo se mide cada objetivo.</li>
+            <li><b>El plan del trimestre en minutos</b>: tráelo de un documento de Drive o ármalo con la app a partir del trabajo real del equipo.</li>
+            <li><b>Cada tarea dice a qué objetivo aporta</b>, clasificada por la IA y corregida por ti.</li>
+            <li><b>Revisión con evidencia</b>: el avance sale de lo que se hizo, no de un reporte.</li>
+          </ul>
+          <div class="plan-note">
+            <div><span class="tier">Free</span><span>Tus objetivos y proyectos, escritos por ti, con su avance.</span></div>
+            <div><span class="tier pro">Pro</span><span>Armados con IA, y cada tarea ligada sola a su objetivo.</span></div>
+            <div><span class="tier team">Team</span><span>Los objetivos y proyectos de todo el equipo.</span></div>
+          </div>
+        </details>
+      </article>
+
+      <article class="panel tile t-al" id="alertas">
+        <div class="fhead"><span class="fname">Alertas</span><span class="tiers"><span class="tier">Free</span><span class="tier pro">Pro</span><span class="tier team">Team</span></span></div>
+        <h3>Detecta los fallos antes de que se acumulen.</h3>
+        <p class="say">Para equipos de desarrollo: Kymo vigila tus herramientas, entiende cómo se conectan y, cuando algo se rompe, te dice la causa y no solo el síntoma.</p>
+        <div class="scene" aria-hidden="true">
+          <div class="alert-head"><span class="pulse"></span><span class="t">El deploy a producción falla en main</span><span class="ch hot">Alta</span></div>
+          <div class="node"><span class="k">Causa probable, confianza alta</span><p>Una dependencia actualizada el martes rompió los tests de integración del módulo de pagos.</p></div>
+          <div class="node"><span class="k">Impacto</span><p>Los cambios de 3 personas están frenados y el arreglo del checkout no llega a producción.</p></div>
+          <div class="node hl"><span class="k">Solución propuesta</span><p>Fijar la versión de la librería de pagos y volver a correr el workflow. <b>Camila</b></p><div class="chips" style="margin-top:7px"><span class="ch">Runbook en Drive</span><span class="ch">Hilo en Slack</span><span class="ch">Pasó en agosto</span></div></div>
+        </div>
+        <details>
+          <summary>Qué incluye</summary>
+          <ul class="ticks">
+            <li><b>GitHub, dbt Cloud, BigQuery, Databricks, Airbyte, RudderStack, Amplitude, Sentry, Datadog y Vertex AI</b>, y tus productos internos, revisados cada hora sin IA y sin costo.</li>
+            <li><b>Un fallo, una alerta: la de su dueño.</b> Si dos herramientas ven el mismo problema, ves una sola alerta, con lo que vio la otra como contexto. Y te avisa una sola vez.</li>
+            <li><b>La causa, no el síntoma</b>: una tabla atrasada dice por qué (el sync que falla, el job que no corrió), qué deja atrás y a qué dashboards o productos críticos llega.</li>
+            <li><b>Sin ruido</b>: los errores que de verdad son nuevos o volvieron, solo los modelos que están en producción, nada de tablas temporales. Lo que ya se arregló queda «en observación», a la vista.</li>
+            <li><b>Análisis con IA para lo grave</b>, un <b>plan de fallos</b> que ataca el resto por causa, y <b>Radar</b> para lo que nadie está viendo.</li>
+          </ul>
+          <div class="plan-note">
+            <div><span class="tier">Free</span><span>Los fallos de tus herramientas, revisados en tu computador.</span></div>
+            <div><span class="tier pro">Pro</span><span>El análisis con IA de lo grave.</span></div>
+            <div><span class="tier team">Team</span><span>Los fallos de todo el equipo, compartidos, y los de sus productos internos.</span></div>
+          </div>
+        </details>
+      </article>
+
+      <article class="panel tile t-seg" id="seguimiento">
+        <div class="fhead"><span class="fname">Seguimiento</span><span class="tiers"><span class="tier">Free</span><span class="tier team">Team</span></span></div>
+        <h3>Todo el avance a la vista, sin pedir reportes.</h3>
+        <p class="say">Para quien lidera, la foto real del equipo. Para quien hace el trabajo, su progreso sin reportar a mano.</p>
+        <div class="scene" aria-hidden="true">
+          <span class="k">Tu equipo esta semana</span>
+          <div class="person"><span class="av">LM</span><div><div class="name">Laura</div><div class="meter"><i style="width:78%"></i></div></div><span class="ch obj">En ritmo</span></div>
+          <div class="person"><span class="av">JR</span><div><div class="name">Julián</div><div class="meter"><i class="over" style="width:100%"></i></div></div><span class="ch hot">Sobrecargado</span></div>
+          <div class="person"><span class="av">CP</span><div><div class="name">Camila</div><div class="meter"><i style="width:55%"></i></div></div><span class="ch due">2 vencidas</span></div>
+          <div class="person"><span class="av">DS</span><div><div class="name">Daniel</div><div class="meter"><i style="width:64%"></i></div></div><span class="ch">1:1 mañana</span></div>
+        </div>
+        <details>
+          <summary>Qué incluye</summary>
+          <ul class="ticks">
+            <li><b>La carga de cada persona</b> frente a lo que le cabe, con lo vencido, lo bloqueado y lo que está en riesgo.</li>
+            <li><b>Tus 1:1 preparados</b> con el trabajo, los logros y el crecimiento de cada quien, y agendados viendo quién está libre.</li>
+            <li><b>Cuándo hace falta alguien más</b>: si la sobrecarga se sostiene o alguien se va, Kymo lo muestra con la evidencia, qué objetivos se atrasan y el perfil a buscar.</li>
+            <li><b>El contexto del equipo</b>: una memoria que aprende cómo trabajan y qué vocabulario usan.</li>
+            <li><b>Progreso que motiva</b>: temporadas que se juegan de nuevo, misiones, recompensas que rotan y personajes por desbloquear, sin rankings ni comparaciones.</li>
+          </ul>
+          <div class="plan-note">
+            <div><span class="tier">Free</span><span>Tu progreso: temporadas, misiones y personajes.</span></div>
+            <div><span class="tier team">Team</span><span>La carga de cada persona, los 1:1, cuándo hace falta alguien más y el contexto del equipo. El seguimiento lo ve solo quien lidera.</span></div>
+          </div>
+        </details>
+      </article>
+
+      <article class="panel tile t-sis" id="sistema">
+        <div class="fhead"><span class="fname">El sistema</span><span class="tiers"><span class="tier team">Team</span></span></div>
+        <h3>Tu stack entero, entendido como un todo.</h3>
+        <p class="say">Kymo arma el mapa de cómo se alimentan tus herramientas, desde donde nacen los datos hasta quien los usa, y lo mantiene al día cada hora, sin IA.</p>
+        <div class="scene" aria-hidden="true">
+          <div class="roles4">
+            <div class="node"><span class="k">Ingesta</span><span class="d d-bad"></span><b>Airbyte</b></div>
+            <div class="node"><span class="k">Bodega</span><span class="d d-warn"></span>BigQuery</div>
+            <div class="node"><span class="k">Transformación</span><span class="d d-bad"></span>dbt</div>
+            <div class="node"><span class="k">Consumo</span><span class="d d-ok"></span>Amplitude</div>
+          </div>
+          <div class="node"><span class="k">Por qué ventas no se actualiza</span><p>El sync «App → BigQuery» de Airbyte está fallando y llega al <b>Reporte de ventas</b>, marcado crítico.</p></div>
+        </div>
+        <details>
+          <summary>Qué incluye</summary>
+          <ul class="ticks">
+            <li><b>Cada herramienta en su papel</b>: ingesta, bodega, transformación, modelos, consumo y orquestación. Kymo lo propone, y tú arrastras lo que no cuadre.</li>
+            <li><b>Pieza con pieza</b>: qué tabla carga cada conexión, qué modelo la lee y qué reporte la usa, sacado del linaje real de tus herramientas. Lo que supone, lo marca como supuesto.</li>
+            <li><b>Ve también lo que no conectaste</b>: los reportes de Looker Studio, Looker y Metabase y los DAGs de Airflow aparecen solos, por las huellas que dejan en BigQuery.</li>
+            <li><b>Abre cualquier pieza</b> y mira lo que Kymo entiende de ella: sus jobs y horarios, sus tablas, sus modelos en producción, y lo que todavía no sabe.</li>
+            <li><b>Hecho por papeles, no por marcas</b>: BigQuery o Databricks, dbt o Airflow, Vertex AI o MLflow; el mismo mapa y las mismas reglas.</li>
+          </ul>
+          <div class="plan-note">
+            <div><span class="tier team">Team</span><span>El mapa del sistema es del equipo: llega con Team.</span></div>
+          </div>
+        </details>
+      </article>
+
+      <article class="panel tile t-prod" id="productos">
+        <div class="fhead"><span class="fname">Productos internos</span><span class="tiers"><span class="tier team">Team</span></span></div>
+        <h3>Lo que construye tu equipo, vigilado como cualquier herramienta.</h3>
+        <p class="say">Pon el link de cada producto y sus repos de GitHub. Kymo encuentra solo cómo se entra, dónde corre cada parte y con qué está hecha.</p>
+        <div class="scene" aria-hidden="true">
+          <div class="node">
+            <div style="display:flex;align-items:center;gap:8px"><span class="d d-warn"></span><span class="ttl" style="flex:1">Portal de ventas</span><span class="ch">2 repos</span></div>
+            <div class="pl"><span class="k">Dueña</span><span class="v"><span class="d d-ok"></span><b>Camila</b></span><span></span></div>
+            <div class="part">
+              <div class="pn">Microfrontends<span>org/ventas-web</span></div>
+              <div class="pl"><span class="k">Código</span><span class="v"><span class="d d-bad"></span><b>GitHub</b>, falla «Deploy»</span><span class="ch hot">Alta</span></div>
+            </div>
+            <div class="part">
+              <div class="pn">Backend<span>org/ventas-api</span></div>
+              <div class="pl"><span class="k">Corre en</span><span class="v"><span class="d d-warn"></span><b>Google Cloud</b>, 9 errores</span><span class="ch due">Media</span></div>
+            </div>
+          </div>
+        </div>
+        <details>
+          <summary>Qué incluye</summary>
+          <p class="more-p">Te dice qué puede vigilar y qué falta conectar.</p>
+          <ul class="ticks">
+            <li><b>Uno o varios repos por producto</b>: los microfrontends en uno, el backend en otro, cada parte con sus herramientas y sus servicios.</li>
+            <li><b>Nada se asume, se encuentra</b>: Cloud Run, Vercel, AWS, Cloudflare Access, Okta, Sentry, Datadog… cada herramienta dice si se lee, si falta conectarla o si todavía no tiene conector.</li>
+            <li><b>Si responde, sus errores y sus despliegues</b>, cada hora, en Alertas, con la parte y la fuente de cada fallo.</li>
+            <li><b>Cada producto con su dueño</b>: sus fallos le llegan a quien lo lleva, y Hoy te avisa si alguno no tiene.</li>
+          </ul>
+          <div class="plan-note">
+            <div><span class="tier team">Team</span><span>Los productos internos son del equipo: llegan con Team.</span></div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="head">
       <h2>Hecho para el trabajo real.</h2>
       <p>Lo que hace que Kymo se sienta como un equipo de apoyo y no como otra herramienta más.</p>
     </div>
-    <div class="cards">
-      <div class="panel card"><div class="ico" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Tu crecimiento, con evidencia</h3><p>Tus logros se registran con la prueba de tu trabajo, listos para tu próxima conversación de crecimiento.</p></div>
-      <div class="panel card"><div class="ico" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><h3>Un perfil con personalidad</h3><p>Elige tu personaje en dos estilos de ilustración, desbloquea más al subir de nivel y viste los accesorios de cada temporada.</p></div>
-      <div class="panel card"><div class="ico" style="background:var(--sun)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div><h3>Con o sin herramienta de tareas</h3><p>Conecta Jira, Notion, Linear, ClickUp o monday.com con tu cuenta, sin tokens, o usa la lista propia de Kymo, cifrada en tu computador. Pasar tus tareas a Kymo es un clic.</p></div>
-      <div class="panel card"><div class="ico" style="background:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div><h3>IA que conoce a tu equipo</h3><p>Cada análisis parte de lo que la app aprendió: la estrategia, los documentos de la empresa y cómo trabaja el equipo.</p></div>
-      <div class="panel card"><div class="ico" style="background:var(--rose)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><h3>Avisos que llegan a tiempo</h3><p>Notificaciones de escritorio para lo nuevo que importa: un pedido, una alerta de gravedad alta, una versión nueva.</p></div>
-      <div class="panel card"><div class="ico" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><h3>Mejora cada semana</h3><p>Cada versión trae funciones nuevas, y te llegan sin que tengas que buscarlas.</p></div>
+    <div class="extras">
+      <div class="extra"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><div><h3>Tu crecimiento, con evidencia</h3><p>Tus logros se registran con la prueba de tu trabajo, listos para tu próxima conversación de crecimiento.</p></div></div>
+      <div class="extra"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><div><h3>Un perfil con personalidad</h3><p>Elige tu personaje en dos estilos de ilustración, desbloquea más al subir de nivel y viste los accesorios de cada temporada.</p></div></div>
+      <div class="extra"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div><div><h3>Con o sin herramienta de tareas</h3><p>Conecta Jira, Notion, Linear, ClickUp o monday.com con tu cuenta, sin tokens, o usa la lista propia de Kymo, cifrada en tu computador. Pasar tus tareas a Kymo es un clic.</p></div></div>
+      <div class="extra"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div><div><h3>IA que conoce a tu equipo</h3><p>Cada análisis parte de lo que la app aprendió: la estrategia, los documentos de la empresa y cómo trabaja el equipo.</p></div></div>
+      <div class="extra"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><div><h3>Avisos que llegan a tiempo</h3><p>Notificaciones de escritorio para lo nuevo que importa: un pedido, una alerta de gravedad alta, una versión nueva.</p></div></div>
+      <div class="extra"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><div><h3>Mejora cada semana</h3><p>Cada versión trae funciones nuevas, y te llegan sin que tengas que buscarlas.</p></div></div>
     </div>
   </div>
 </section>
 
-<section class="more">
+<section class="sec" id="planes">
   <div class="wrap">
-    <div class="section-head">
-      <span class="caption light">Para quién</span>
+    <div class="head">
       <h2>Para quien hace el trabajo y para quien lo lidera.</h2>
-    </div>
-    <div class="roles">
-      <div class="panel role">
-        <span class="caption">Organizo mi trabajo · Free y Pro</span>
-        <h3>Saca adelante lo tuyo, y crece.</h3>
-        <ul class="ticks">
-          <li>Tu semana priorizada contra tu ritmo y tus reuniones</li>
-          <li>Lo que te piden, y lo que pediste y sigue sin respuesta</li>
-          <li>Tus proyectos y objetivos, con seguimiento hasta el final</li>
-          <li>Tus logros y tu progreso, siempre a la vista</li>
-        </ul>
-      </div>
-      <div class="panel role">
-        <span class="caption" style="background:var(--ink)">Lidero un equipo · Team</span>
-        <h3>La foto real del equipo, todos los días.</h3>
-        <ul class="ticks">
-          <li>La carga de cada persona y lo que está en riesgo</li>
-          <li>Los pedidos de otras áreas, ordenados y convertidos en tareas</li>
-          <li>Los objetivos del trimestre con su avance de verdad</li>
-          <li>Tus 1:1 preparados y las alertas de tus herramientas</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-<section class="more" id="planes">
-  <div class="wrap">
-    <div class="section-head" style="max-width:760px">
-      <span class="caption light">Planes</span>
-      <h2>Todo tu trabajo, bajo control.</h2>
       <p>Kymo le hace seguimiento a lo que tienes entre manos, a lo que te piden y a lo que mueve tu equipo, y te avisa a tiempo. Nada se queda por fuera. Empieza gratis y sube de plan cuando lo necesites.</p>
     </div>
     <div class="plans">
       <div class="panel plan">
-        <span class="caption light n">Free</span>
+        <span class="cap free">Free</span>
+        <span class="who">Organizo mi trabajo</span>
         <h3>Pon orden en tu trabajo</h3>
         <p class="line">Todo lo tuyo en un solo lugar, en tu computador.</p>
         <div class="price"><b>Gratis</b><span>para siempre</span></div>
@@ -667,11 +731,12 @@
         </ul>
         <div class="foot"><a class="btn" href="#descargar">Descargar gratis</a><span class="meta">Todo se queda en tu computador.</span></div>
       </div>
-      <div class="panel plan pro halftone">
-        <span class="caption n">Pro</span>
+      <div class="panel plan pro">
+        <span class="cap">Pro</span>
+        <span class="who">Organizo mi trabajo</span>
         <h3>Todo bajo control, en todas partes</h3>
         <p class="line">En tu computador y en tu celular, aunque no estés conectado.</p>
-        <div class="price"><b>Precio por definir</b><span>al mes</span><span class="chip">14 días gratis</span></div>
+        <div class="price"><b>Precio por definir</b><span>al mes</span><span class="ch">14 días gratis</span></div>
         <div class="adds">Todo lo de Free, más:</div>
         <ul class="ticks">
           <li>La IA arma contigo tus objetivos y proyectos</li>
@@ -680,13 +745,14 @@
           <li>Metas y proyectos sin límite</li>
           <li>La app del celular: revisas y respondes en segundos</li>
         </ul>
-        <div class="foot"><span class="ptag pro">Muy pronto</span></div>
+        <div class="foot"><span class="tier pro">Muy pronto</span></div>
       </div>
       <div class="panel plan">
-        <span class="caption n" style="background:var(--root-bg);color:var(--root-ink)">Team</span>
+        <span class="cap team">Team</span>
+        <span class="who">Lidero un equipo</span>
         <h3>Un equipo alineado y todo el trabajo cubierto</h3>
         <p class="line">Todos ven lo mismo y nada se queda sin dueño.</p>
-        <div class="price"><b>Precio por definir</b><span>por persona al mes</span><span class="chip">14 días gratis</span></div>
+        <div class="price"><b>Precio por definir</b><span>por persona al mes</span><span class="ch">14 días gratis</span></div>
         <div class="adds">Tu equipo cuenta con plan Pro, más:</div>
         <ul class="ticks">
           <li>Ves quién está al tope y quién está bloqueado, sin preguntar</li>
@@ -695,78 +761,59 @@
           <li>Todos ven los mismos pedidos y alertas: nada se cae entre sillas</li>
           <li>El mapa de tus sistemas: qué se conecta con qué y dónde se rompió</li>
         </ul>
-        <div class="foot"><span class="ptag team">Muy pronto</span></div>
+        <div class="foot"><span class="tier team">Muy pronto</span></div>
       </div>
     </div>
     <p class="plans-later">Pro y Team llegan muy pronto, con 14 días gratis para probarlos. Mientras tanto, Kymo se descarga gratis.</p>
   </div>
 </section>
 
-
-<section class="more" id="seguridad">
-  <div class="wrap">
-    <div class="panel privacy ink halftone" style="display:block">
-      <div class="sec-grid">
-        <div>
-          <span class="caption">Seguridad</span>
-          <h2>Tus datos se quedan contigo. Y ves todo lo que se usa.</h2>
-          <p style="color:var(--ink-2);margin:0;font-size:17px">Kymo se conecta a muchas herramientas, así que te muestra exactamente qué puede ver cada una, qué usa de verdad y qué le llega a la IA.</p>
-        </div>
-        <div class="sec-points">
-          <div class="point"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div><h4>Cifrado en tu computador</h4><p>Todo se guarda cifrado con AES-256 y solo se abre con tu cuenta. En Free, tu trabajo nunca sale de tu computador.</p></div></div>
-          <div class="point"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div><h4>Ves qué puede ver cada conexión</h4><p>En palabras: lo que su permiso puede leer, lo que Kymo de verdad lee, lo que guarda y cuándo la usó.</p></div></div>
-          <div class="point"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><div><h4>Una bitácora de cada acceso</h4><p>Cada lectura, cada escritura y cada vez que un dato fue a la IA, día por día. Nunca el contenido.</p></div></div>
-          <div class="point"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></div><div><h4>Desconectar revoca de verdad</h4><p>Al desconectar, Kymo revoca el acceso en la herramienta; si no se puede, te dice dónde quitarlo.</p></div></div>
-          <div class="point"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div><div><h4>Tú decides qué recibe la IA</h4><p>Ves qué datos usa cada proceso, puedes dejar una herramienta fuera de la IA, y los correos y teléfonos van tapados.</p></div></div>
-          <div class="point"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div><div><h4>Lee, y escribe solo con tu aprobación</h4><p>En tus herramientas solo lee. Lo que se crea o se envía pasa por un botón que tú apruebas.</p></div></div>
-        </div>
+<section class="sec" id="seguridad">
+  <div class="wrap duo">
+    <div class="panel vault">
+      <h2>Tus datos se quedan contigo. Y ves todo lo que se usa.</h2>
+      <p>Kymo se conecta a muchas herramientas, así que te muestra exactamente qué puede ver cada una, qué usa de verdad y qué le llega a la IA.</p>
+      <div class="pts">
+        <div class="pt"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div><h4>Cifrado en tu computador</h4><p>Todo se guarda cifrado con AES-256 y solo se abre con tu cuenta. En Free, tu trabajo nunca sale de tu computador.</p></div></div>
+        <div class="pt"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div><h4>Ves qué puede ver cada conexión</h4><p>En palabras: lo que su permiso puede leer, lo que Kymo de verdad lee, lo que guarda y cuándo la usó.</p></div></div>
+        <div class="pt"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><div><h4>Una bitácora de cada acceso</h4><p>Cada lectura, cada escritura y cada vez que un dato fue a la IA, día por día. Nunca el contenido.</p></div></div>
+        <div class="pt"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></div><div><h4>Desconectar revoca de verdad</h4><p>Al desconectar, Kymo revoca el acceso en la herramienta; si no se puede, te dice dónde quitarlo.</p></div></div>
+        <div class="pt"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div><div><h4>Tú decides qué recibe la IA</h4><p>Ves qué datos usa cada proceso, puedes dejar una herramienta fuera de la IA, y los correos y teléfonos van tapados.</p></div></div>
+        <div class="pt"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div><div><h4>Lee, y escribe solo con tu aprobación</h4><p>En tus herramientas solo lee. Lo que se crea o se envía pasa por un botón que tú apruebas.</p></div></div>
       </div>
     </div>
+    <div class="panel integ" id="integraciones">
+      <span class="k">Se conecta con</span>
+      <div class="kpi">36<small>integraciones, y contando</small></div>
+      <h3>Con las herramientas que ya usas.</h3>
+      <p>No tienes que mudarte: Kymo lee las tuyas y te trae lo importante. Y si no tienes ninguna, trae su propia lista de tareas. Con cada una, ves qué puede leer y qué usa de verdad. En Free, las conexiones directas; en Pro y Team, todas.</p>
+      <div class="tools"><span>Gmail</span><span>Google Calendar</span><span>Google Drive</span><span>Confluence</span><span>Workable</span><span>Humaans</span><span>Remote</span><span>BambooHR</span><span>GitHub</span><span>dbt Cloud</span><span>Google Cloud</span><span>Airbyte</span><span>Amplitude</span><span>RudderStack</span><span>Cloudflare</span><span>Databricks</span><span>Vertex AI</span><span>Sentry</span><span>Datadog</span></div>
+      <div class="via"><span class="k">Vía BigQuery, sin conectarlas</span><div class="tools"><span>Looker Studio</span><span>Looker</span><span>Metabase</span><span>Airflow</span></div></div>
+    </div>
   </div>
 </section>
 
-<section class="more" id="integraciones">
+<section class="sec final">
   <div class="wrap">
-    <div class="integ-head">
-      <div class="section-head" style="margin-bottom:0">
-        <span class="caption light">Se conecta con</span>
-        <h2>Con las herramientas que ya usas.</h2>
-        <p>No tienes que mudarte: Kymo lee las tuyas y te trae lo importante. Y si no tienes ninguna, trae su propia lista de tareas. Con cada una, ves qué puede leer y qué usa de verdad. En Free, las conexiones directas; en Pro y Team, todas.</p>
+    <div class="panel">
+      <div class="say">
+        <svg width="52" height="52" aria-hidden="true"><use href="#mark"/></svg>
+        <h2>Toma el control de tu trabajo.</h2>
+        <p>Descárgala, conéctala en minutos y empieza la semana sabiendo exactamente qué hacer y por qué.</p>
       </div>
-      <div class="integ-count panel halftone"><span class="big">36</span><span>integraciones, y contando</span></div>
-    </div>
-    <div class="tool-grid panel halftone"><div class="tool"><span class="cat">Correo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg><span>Gmail</span></div><div class="tool"><span class="cat">Calendario</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"/></svg><span>Google Calendar</span></div><div class="tool"><span class="cat">Documentos</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.01 1.485c-2.082 0-3.754.02-3.743.047.01.02 1.708 3.001 3.774 6.62l3.76 6.574h3.76c2.081 0 3.753-.02 3.742-.047-.005-.02-1.708-3.001-3.775-6.62l-3.76-6.574zm-4.76 1.73a789.828 789.861 0 0 0-3.63 6.319L0 15.868l1.89 3.298 1.885 3.297 3.62-6.335 3.618-6.33-1.88-3.287C8.1 4.704 7.255 3.22 7.25 3.214zm2.259 12.653-.203.348c-.114.198-.96 1.672-1.88 3.287a423.93 423.948 0 0 1-1.698 2.97c-.01.026 3.24.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.85-3.23 1.906-3.323l.104-.167h-7.249z"/></svg><span>Google Drive</span></div><div class="tool"><span class="cat">Documentos</span><span class="mono" aria-hidden="true">C</span><span>Confluence</span></div><div class="tool"><span class="cat">Personas</span><span class="mono" aria-hidden="true">W</span><span>Workable</span></div><div class="tool"><span class="cat">Personas</span><span class="mono" aria-hidden="true">Hu</span><span>Humaans</span></div><div class="tool"><span class="cat">Personas</span><span class="mono" aria-hidden="true">Re</span><span>Remote</span></div><div class="tool"><span class="cat">Personas</span><span class="mono" aria-hidden="true">Bh</span><span>BambooHR</span></div><div class="tool"><span class="cat">Código</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></div><div class="tool"><span class="cat">Datos</span><span class="mono" aria-hidden="true">dbt</span><span>dbt Cloud</span></div><div class="tool"><span class="cat">Datos y logs</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.676 10.595h2.052v5.244a5.892 5.892 0 0 1-2.052-2.088v-3.156zm18.179 10.836a.504.504 0 0 1 0 .708l-1.716 1.716a.504.504 0 0 1-.708 0l-4.248-4.248a.206.206 0 0 1-.007-.007c-.02-.02-.028-.045-.043-.066a10.736 10.736 0 0 1-6.334 2.065C4.835 21.599 0 16.764 0 10.799S4.835 0 10.8 0s10.799 4.835 10.799 10.8c0 2.369-.772 4.553-2.066 6.333.025.017.052.028.074.05l4.248 4.248zm-5.028-10.632a8.015 8.015 0 1 0-8.028 8.028h.024a8.016 8.016 0 0 0 8.004-8.028zm-4.86 4.98a6.002 6.002 0 0 0 2.04-2.184v-1.764h-2.04v3.948zm-4.5.948c.442.057.887.08 1.332.072.4.025.8.025 1.2 0V7.692H9.468v9.035z"/></svg><span>Google Cloud</span></div><div class="tool"><span class="cat">Datos</span><span class="mono" aria-hidden="true">Ab</span><span>Airbyte</span></div><div class="tool"><span class="cat">Producto</span><span class="mono" aria-hidden="true">A</span><span>Amplitude</span></div><div class="tool"><span class="cat">Eventos</span><span class="mono" aria-hidden="true">R</span><span>RudderStack</span></div><div class="tool"><span class="cat">Infraestructura</span><span class="mono" aria-hidden="true">CF</span><span>Cloudflare</span></div><div class="tool"><span class="cat">Datos</span><span class="mono" aria-hidden="true">Db</span><span>Databricks</span></div><div class="tool"><span class="cat">Modelos</span><span class="mono" aria-hidden="true">V</span><span>Vertex AI</span></div><div class="tool"><span class="cat">Errores</span><span class="mono" aria-hidden="true">Se</span><span>Sentry</span></div><div class="tool"><span class="cat">Monitoreo</span><span class="mono" aria-hidden="true">Dd</span><span>Datadog</span></div><div class="tool"><span class="cat">Reportes · vía BigQuery</span><span class="mono" aria-hidden="true">LS</span><span>Looker Studio</span></div><div class="tool"><span class="cat">Reportes · vía BigQuery</span><span class="mono" aria-hidden="true">Lk</span><span>Looker</span></div><div class="tool"><span class="cat">Reportes · vía BigQuery</span><span class="mono" aria-hidden="true">Mb</span><span>Metabase</span></div><div class="tool"><span class="cat">Orquestación · vía BigQuery</span><span class="mono" aria-hidden="true">Af</span><span>Airflow</span></div></div>
-  </div>
-</section>
-
-<section class="more">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="caption light">Empieza en minutos</span>
-      <h2>Tres pasos y listo.</h2>
-    </div>
-    <div class="steps">
-      <div class="panel step"><h3>Descarga Kymo</h3><p>Ábrelo e instálalo.<span id="win-note"> Si Windows muestra «Windows protegió su PC», elige <em>Más información → Ejecutar de todas formas</em>.</span><span id="mac-note"> En Mac, arrástralo a Aplicaciones; si macOS no lo deja abrir, ve a <em>Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente</em>.</span></p></div>
-      <div class="panel step"><h3>Activa la IA</h3><p>La app te guía paso a paso para activar su IA en minutos, con todo listo para copiar y pegar.</p></div>
-      <div class="panel step"><h3>Conecta y toma el control</h3><p>Elige cómo trabajas, conecta tus herramientas o usa la lista propia de Kymo, y mira tu trabajo tomar forma.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="final">
-  <div class="wrap">
-    <div class="panel halftone">
-      <svg width="58" height="58"><use href="#mark"/></svg>
-      <h2>Toma el control de tu trabajo.</h2>
-      <p>Descárgala, conéctala en minutos y empieza la semana sabiendo exactamente qué hacer y por qué.</p>
-      <div class="cta-row" style="justify-content:center"><div class="dl-pair" data-pair="final"><a class="btn primary dl-win" href="https://github.com/kymo-app/releases/releases/latest/download/Kymo-Windows.exe"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l7.5-1v7H3zM11.5 4.4L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg><span>Descargar para Windows</span></a><a class="btn primary dl-mac" href="https://github.com/kymo-app/releases/releases/latest/download/Kymo-Mac-arm64.dmg"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.1 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.6 2.8-1.3z"/></svg><span>Descargar para Mac</span></a></div></div>
+      <div class="dl-pair" data-pair="final"><a class="btn primary dl-win" href="https://github.com/kymo-app/releases/releases/latest/download/Kymo-Windows.exe"><svg aria-hidden="true"><use href="#i-win"/></svg><span>Descargar para Windows</span></a><a class="btn primary dl-mac" href="https://github.com/kymo-app/releases/releases/latest/download/Kymo-Mac-arm64.dmg"><svg aria-hidden="true"><use href="#i-mac"/></svg><span>Descargar para Mac</span></a></div>
+      <ol class="steps">
+        <li><div><h3>Descarga Kymo</h3><p>Ábrelo e instálalo.<span id="win-note"> Si Windows muestra «Windows protegió su PC», elige <em>Más información → Ejecutar de todas formas</em>.</span><span id="mac-note"> En Mac, arrástralo a Aplicaciones; si macOS no lo deja abrir, ve a <em>Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente</em>.</span></p></div></li>
+        <li><div><h3>Activa la IA</h3><p>La app te guía paso a paso para activar su IA en minutos, con todo listo para copiar y pegar.</p></div></li>
+        <li><div><h3>Conecta y toma el control</h3><p>Elige cómo trabajas, conecta tus herramientas o usa la lista propia de Kymo, y mira tu trabajo tomar forma.</p></div></li>
+      </ol>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <span>Kymo · El centro de mando de tu trabajo, y el de tu equipo.</span>
+    <span>Kymo, el centro de mando de tu trabajo y el de tu equipo.</span>
     <a href="https://github.com/kymo-app/releases/releases">Todas las versiones</a>
   </div>
 </footer>
@@ -800,7 +847,7 @@
       var a = document.createElement('a');
       a.className = 'btn primary dl-android';
       a.href = 'https://github.com/kymo-app/releases/releases/download/android/Kymo-Android.apk';
-      a.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 9h9.6c.5 0 .9.4.9.9v6.3c0 .5-.4.9-.9.9h-.8v2.5c0 .6-.5 1-1 1s-1-.4-1-1v-2.5h-3v2.5c0 .6-.5 1-1 1s-1-.4-1-1v-2.5h-.8c-.5 0-.9-.4-.9-.9V9.9c0-.5.4-.9.9-.9zM4.6 9.2c.6 0 1 .4 1 1v4.6c0 .6-.4 1-1 1s-1-.4-1-1v-4.6c0-.6.4-1 1-1zm14.8 0c.6 0 1 .4 1 1v4.6c0 .6-.4 1-1 1s-1-.4-1-1v-4.6c0-.6.4-1 1-1zM15.3 3.4l1-1.5c.1-.1 0-.3-.1-.3-.1-.1-.3 0-.3.1l-1 1.5c-.9-.4-1.8-.6-2.9-.6s-2 .2-2.9.6L8.1 1.7c-.1-.1-.2-.2-.3-.1-.1 0-.2.2-.1.3l1 1.5C7.2 4.2 6.3 5.6 6.3 7.2v.8h11.4v-.8c0-1.6-.9-3-2.4-3.8zM9.6 6.1c-.4 0-.7-.3-.7-.7s.3-.7.7-.7.7.3.7.7-.3.7-.7.7zm4.8 0c-.4 0-.7-.3-.7-.7s.3-.7.7-.7.7.3.7.7-.3.7-.7.7z"/></svg><span>Descargar para Android</span>';
+      a.innerHTML = '<svg aria-hidden="true"><use href="#i-android"/></svg><span>Descargar para Android</span>';
       p.insertBefore(a, p.firstChild);
       p.style.gridTemplateColumns = '1fr';
     });
